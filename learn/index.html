@@ -108,6 +108,7 @@
   .ans:active { transform: scale(.94); }
   .ans.ok { background: #dfffe2; border-color: #22a447; color: #187a33; animation: okPop .5s cubic-bezier(.3,1.8,.5,1); }
   .ans.no { animation: shake .45s; background: #ffe3e3; }
+  .mode.no { animation: shake .45s; }
   .ans.out { background: #eee; border-color: #c4c4c4; color: #b5b5b5; box-shadow: none; }
   .ans.two { height: 46px; border-radius: 23px; font-size: 27px; }
   .ans.two.num { font-size: 30px; }
@@ -141,7 +142,7 @@
   <div class="mode" data-m="numbers" style="left:122px;top:6px;background:#8fd3ff;animation-delay:.08s"><span style="animation-delay:-.8s">🔢</span>Numbers<span class="gift">🎁</span></div>
   <div class="mode" data-m="animals" style="left:10px;top:94px;background:#a7f0a0;animation-delay:.16s"><span style="animation-delay:-1.6s">🐶</span>Animals<span class="gift" style="animation-delay:-.6s !important">🎁</span></div>
   <div class="mode" data-m="objects" style="left:122px;top:94px;background:#ffb38a;animation-delay:.24s"><span style="animation-delay:-1.2s">🚲</span>Objects<span class="gift" style="animation-delay:-.3s !important">🎁</span></div>
-  <div class="mode wide" data-m="affirm" style="left:10px;top:182px;background:#ffc6e4;animation-delay:.32s"><span style="animation-delay:-.4s">💖</span>Affirmations</div>
+  <div class="mode wide" data-m="affirm" style="left:10px;top:182px;background:#ffc6e4;animation-delay:.32s"><span style="animation-delay:-.4s">💖</span>Affirmations<span id="tix" class="gift"></span></div>
   <div id="shelf"></div>
 </div>
 
@@ -154,7 +155,7 @@
 
 <div id="affirm" class="screen">
   <button class="homeBtn" id="home2" aria-label="Home">🏠</button>
-  <div class="atitle">💖 Affirmations</div>
+  <div class="atitle" id="atitle">💖 Affirmations</div>
   <div id="vlist"></div>
 </div>
 <div id="player"><video id="vid" playsinline webkit-playsinline preload="auto"></video><div id="vplay">▶</div><button id="vclose" aria-label="Close">✖</button></div>
@@ -181,10 +182,16 @@
     { name: "pig", e: "🐷" }, { name: "sheep", e: "🐑" }, { name: "horse", e: "🐴" }, { name: "lion", e: "🦁" },
     { name: "frog", e: "🐸" }, { name: "chicken", e: "🐔" }, { name: "monkey", e: "🐵" }, { name: "owl", e: "🦉" },
     { name: "elephant", e: "🐘" }, { name: "bird", e: "🐦" }, { name: "bee", e: "🐝" }, { name: "tiger", e: "🐯" },
-    { name: "dinosaur", e: "🦖" }
+    { name: "dinosaur", e: "🦖" },
+    { name: "rooster", e: "🐓" }, { name: "turkey", e: "🦃" }, { name: "rabbit", label: "bunny", e: "🐰", nosnd: 1 }, { name: "bear", e: "🐻", nosnd: 1, sfx: "growl" },
+    { name: "mouse", e: "🐭", nosnd: 1, sfx: "squeak" }, { name: "fish", e: "🐟", nosnd: 1, sfx: "bubbles" }, { name: "turtle", e: "🐢", nosnd: 1 },
+    { name: "zebra", e: "🦓" }, { name: "panda", e: "🐼" }, { name: "giraffe", e: "🦒", nosnd: 1 }, { name: "penguin", e: "🐧", nosnd: 1 },
+    { name: "butterfly", e: "🦋", nosnd: 1, sfx: "flutter" }, { name: "snake", e: "🐍" }, { name: "wolf", e: "🐺" }, { name: "whale", e: "🐳", nosnd: 1, sfx: "whale" },
+    { name: "alligator", e: "🐊" }
   ];
+  const animalLabel = (a) => a.label || a.name;
   const THINGS = ["🍎", "🐟", "🎈", "🦆", "🍓", "🐞", "🌸", "🍌", "🚗", "🧸", "🍪"];
-  const NUMS = [1, 2, 3, 4, 5].map(n => ({ name: String(n), n }));
+  const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ({ name: String(n), n }));
   const CARD_BG = { numbers: ["#fff3d6", "#ffe9f4", "#e8f6ff", "#eaffea"], animals: ["#e3f6ff", "#fff3d6", "#f1eaff", "#eaffea"], objects: ["#fff0e3", "#e8f6ff", "#f1eaff", "#eaffea"] };
   // Objects: everyday things a toddler can name. k = voice clip key (audio/voice/o_<k>.mp3), sfx = optional fun sound
   const OBJECTS = [
@@ -195,7 +202,14 @@
     { name: "train", k: "train", e: "🚂", sfx: "whistle" }, { name: "airplane", k: "airplane", e: "✈️", sfx: "zoom" }, { name: "boat", k: "boat", e: "⛵", sfx: "bighorn" },
     { name: "house", k: "house", e: "🏠" }, { name: "tree", k: "tree", e: "🌳" }, { name: "umbrella", k: "umbrella", e: "☂️" },
     { name: "spoon", k: "spoon", e: "🥄" }, { name: "clock", k: "clock", e: "⏰", sfx: "tick" }, { name: "sock", k: "sock", e: "🧦" },
-    { name: "toothbrush", k: "toothbrush", e: "🪥" }, { name: "phone", k: "phone", e: "📱", sfx: "ring" }, { name: "key", k: "key", e: "🔑", sfx: "jingle" }
+    { name: "toothbrush", k: "toothbrush", e: "🪥" }, { name: "phone", k: "phone", e: "📱", sfx: "ring" }, { name: "key", k: "key", e: "🔑", sfx: "jingle" },
+    { name: "truck", k: "truck", e: "🚚", sfx: "bighorn" }, { name: "fire truck", k: "firetruck", e: "🚒", sfx: "siren" }, { name: "rocket", k: "rocket", e: "🚀", sfx: "zoom" },
+    { name: "kite", k: "kite", e: "🪁" }, { name: "guitar", k: "guitar", e: "🎸", sfx: "strum" }, { name: "drum", k: "drum", e: "🥁", sfx: "drum" },
+    { name: "crayon", k: "crayon", e: "🖍️" }, { name: "scissors", k: "scissors", e: "✂️", sfx: "snip" }, { name: "glasses", k: "glasses", e: "👓" },
+    { name: "backpack", k: "backpack", e: "🎒" }, { name: "pizza", k: "pizza", e: "🍕" }, { name: "apple", k: "apple", e: "🍎", sfx: "crunch" },
+    { name: "banana", k: "banana", e: "🍌" }, { name: "cookie", k: "cookie", e: "🍪", sfx: "crunch" }, { name: "ice cream", k: "icecream", e: "🍦" },
+    { name: "cake", k: "cake", e: "🎂" }, { name: "crown", k: "crown", e: "👑" }, { name: "sun", k: "sun", e: "☀️" },
+    { name: "moon", k: "moon", e: "🌙" }, { name: "star", k: "star", e: "⭐", sfx: "twinkle" }
   ];
   // Affirmation videos Ivan made. To add one: put videos/affirmation-N.mp4 + .jpg in learn/videos and add a line here.
   const VIDEOS = [
@@ -206,14 +220,30 @@
   const FRIEND_COLORS = COLORS.filter(c => c.name !== "white");
   // Numbers and Animals start easy (2 choices, small numbers, familiar animals) and grow as Ariel wins.
   // Colors is already easy for her, so it always plays at the full level.
-  let save = { parties: { numbers: 0, animals: 0 }, stickers: [] };
+  let save = { parties: { numbers: 0, animals: 0 }, stickers: [], tickets: 0 };
+  const MAX_TICKETS = 2; // a finished game earns 1 video play; at most 2 can be saved up
   try { const j = JSON.parse(localStorage.getItem("arielLearns") || "null"); if (j && j.parties) save = j; } catch (e) {}
   const persist = () => { try { localStorage.setItem("arielLearns", JSON.stringify(save)); } catch (e) {} };
-  const level = (m) => m === "colors" ? 2 : (save.parties[m] || 0) >= 5 ? 2 : (save.parties[m] || 0) >= 2 ? 1 : 0;
-  const goal = () => mode === "colors" ? 5 : [3, 4, 5][level(mode)];
+  const level = (m) => {
+    if (m === "colors") return 2;
+    const w = save.parties[m] || 0, lv = w >= 8 ? 3 : w >= 5 ? 2 : w >= 2 ? 1 : 0;
+    return m === "numbers" ? lv : Math.min(lv, 2);
+  };
+  const goal = () => mode === "colors" ? 5 : [3, 4, 5, 5][level(mode)];
   // dice-style spots (percent of the card) for 1-5 things
   const SPOTS = { 1: [[50, 50]], 2: [[29, 50], [71, 50]], 3: [[27, 31], [73, 31], [50, 71]],
                   4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[24, 25], [76, 25], [50, 50], [24, 75], [76, 75]] };
+  {
+    const grid = (rows) => rows.flatMap(([y, xs]) => xs.map(x => [x, y]));
+    const X3 = [22, 50, 78], X4 = [18, 39, 61, 82], X5 = [14, 32, 50, 68, 86], X3b = [29, 50, 71];
+    SPOTS[6] = grid([[32, X3], [68, X3]]);
+    SPOTS[7] = grid([[22, X3], [50, [50]], [78, X3]]);
+    SPOTS[8] = grid([[32, X4], [68, X4]]);
+    SPOTS[9] = grid([[22, X3], [50, X3], [78, X3]]);
+    SPOTS[10] = grid([[32, X5], [68, X5]]);
+    SPOTS[11] = grid([[22, X4], [50, X3b], [78, X4]]);
+    SPOTS[12] = grid([[22, X4], [50, X4], [78, X4]]);
+  }
 
   // ---------- sounds (Web Audio) ----------
   let ac = null;
@@ -248,6 +278,17 @@
     tick:    () => [0, .3, .6, .9].forEach((t, i) => tone(i % 2 ? 1400 : 1900, t, .05, "square", .1)),
     ring:    () => [0, .12, .24, .36, .7, .82, .94, 1.06].forEach(t => tone(1300, t, .08, "square", .06)),
     jingle:  () => [0, .07, .14, .21, .28].forEach((t, i) => tone(2400 + i * 300, t, .12, "sine", .07)),
+    growl:   () => { tone(90, 0, .8, "sawtooth", .1, .8); tone(95, 0, .8, "square", .04, .85); },
+    squeak:  () => { tone(2200, 0, .1, "sine", .12, 1.4); tone(2400, .16, .12, "sine", .12, 1.5); },
+    bubbles: () => [0, .14, .3, .42, .6].forEach((t, i) => tone(300 + i * 90, t, .1, "sine", .2, 2.2)),
+    flutter: () => [0, .08, .16, .24, .32, .4].forEach(t => tone(700, t, .05, "triangle", .07, 1.5)),
+    whale:   () => { tone(220, 0, 1.2, "sine", .18, 1.8); tone(330, 1, .8, "sine", .12, .7); },
+    siren:   () => [0, .45, .9].forEach(t => { tone(700, t, .22, "triangle", .14, 1.4); tone(980, t + .22, .22, "triangle", .14, .7); }),
+    strum:   () => [196, 247, 294, 392, 494].forEach((f, i) => tone(f, i * .04, .9, "triangle", .1)),
+    drum:    () => [0, .2, .4, .5].forEach(t => tone(120, t, .15, "sine", .35, .5)),
+    snip:    () => { tone(3000, 0, .04, "square", .08, .5); tone(3000, .18, .04, "square", .08, .5); },
+    crunch:  () => [0, .05, .11, .16].forEach(t => tone(500 + Math.random() * 900, t, .04, "square", .08, .4)),
+    twinkle: () => [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * .08, .3, "sine", .08)),
     fanfare: () => [[523,0],[523,.15],[523,.3],[659,.45],[784,.7],[659,.95],[784,1.1],[1047,1.3]].forEach(([f,t]) => { tone(f, t, .3, "triangle", .2); tone(f / 2, t, .3, "sine", .1); })
   };
 
@@ -320,7 +361,7 @@
   function pool() {
     const lv = level(mode);
     if (mode === "colors") return COLORS;
-    if (mode === "numbers") return NUMS.slice(0, [3, 4, 5][lv]);
+    if (mode === "numbers") return NUMS.slice(0, [3, 5, 8, 12][lv]);
     if (mode === "objects") return OBJECTS.slice(0, [6, 12, OBJECTS.length][lv]);
     return ANIMALS.slice(0, [6, 11, ANIMALS.length][lv]);
   }
@@ -345,7 +386,7 @@
       card.style.background = CARD_BG.numbers[rnd(4)];
       // mostly smiley "color friends" (a bridge from the game she loves), sometimes fun objects
       const useFriends = Math.random() < .65, col = FRIEND_COLORS[rnd(FRIEND_COLORS.length)], t = THINGS[rnd(THINGS.length)];
-      const size = [0, 50, 44, 38, 36, 32][answer.n];
+      const size = [0, 50, 44, 38, 36, 32, 30, 28, 25, 26, 21, 22, 22][answer.n];
       SPOTS[answer.n].forEach(([x, y]) => {
         const s = document.createElement("div"); s.className = "thing";
         s.style.left = x + "%"; s.style.top = y + "%"; s.style.width = s.style.height = size + "px";
@@ -364,7 +405,7 @@
       const b = document.createElement("div");
       b.className = "ans" + (mode === "numbers" ? " num" : "") + (nOpts === 2 ? " two" : "");
       b.style.top = (nOpts === 2 ? 162 + i * 58 : 158 + i * 40) + "px"; b.style.animationDelay = (.08 * i + .15) + "s";
-      b.textContent = o.name;
+      b.textContent = o.label || o.name;
       b.addEventListener("pointerdown", () => choose(o, b, id));
       box.appendChild(b);
     });
@@ -383,7 +424,7 @@
       if (mode === "colors") { say("voice/retry" + rnd(3)); return; }
       // a gentle hint so she always ends up finding it: count together / hear the animal, then the right word glows
       hinting = true; stopVoice(); const tok = playTok;
-      const right = [...document.querySelectorAll(".ans")].find(b => b.textContent === answer.name);
+      const right = [...document.querySelectorAll(".ans")].find(b => b.textContent === (answer.label || answer.name));
       if (mode === "numbers") {
         await playClip("voice/count_intro", tok);
         const things = [...card.querySelectorAll(".thing")];
@@ -396,7 +437,7 @@
         await playClip("voice/retry" + rnd(3), tok); if (id !== roundId) return;
         const an = card.querySelector(".animal"); if (an) replay(an, "talk");
         if (mode === "objects") { if (answer.sfx) S[answer.sfx](); await playClip("voice/o_" + answer.k, tok); }
-        else await playClip("animal/" + answer.name, tok);
+        else await animalSound(answer, tok);
       }
       if (id !== roundId) return;
       hinting = false;
@@ -404,7 +445,7 @@
       return;
     }
     busy = true;
-    btn.className = "ans ok" + (mode === "numbers" ? " num" : "") + (btn.classList.contains("two") ? " two" : ""); btn.textContent = "✅ " + o.name;
+    btn.className = "ans ok" + (mode === "numbers" ? " num" : "") + (btn.classList.contains("two") ? " two" : ""); btn.textContent = "✅ " + (o.label || o.name);
     document.querySelectorAll(".ans").forEach(b => b !== btn && b.classList.add("out"));
     const r = btn.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 12);
     S.right(); replay(card, "happy");
@@ -422,7 +463,7 @@
       await wait(200); stopVoice(); const tok = playTok;
       await playClip("voice/a_" + o.name, tok); if (id !== roundId) return;
       const an = card.querySelector(".animal"); if (an) replay(an, "talk");
-      await playClip("animal/" + o.name, tok); if (id !== roundId) return;
+      await animalSound(o, tok); if (id !== roundId) return;
       await wait(120); await playClip(praise(), tok);
     } else {
       const things = [...card.querySelectorAll(".thing")];
@@ -466,7 +507,10 @@
     }
     big.style.animation = "none"; void big.offsetWidth; big.style.animation = "";
     S.fanfare(); confetti(30); setTimeout(() => confetti(20), 1200);
-    say("voice/party");
+    const earned = (save.tickets || 0) < MAX_TICKETS;
+    save.tickets = Math.min(MAX_TICKETS, (save.tickets || 0) + 1); persist();
+    if (earned) tap.innerHTML = "<b>🎟️ +1 video!</b><br>" + tap.textContent;
+    say("voice/party", ...(earned ? ["voice/ticket"] : []));
     roundId++;
   }
   $("party").addEventListener("pointerdown", () => {
@@ -483,8 +527,8 @@
   function preloadMode(m) {
     const v = ["q_" + m, "count_intro", "party", "retry0", "retry1", "retry2", "praise0", "praise1", "praise2", "praise3", "praise4", "praise5"].map(x => "voice/" + x);
     if (m === "colors") COLORS.forEach(c => v.push("voice/c_" + c.name));
-    if (m === "numbers") NUMS.forEach(n => v.push("voice/n_" + n.n));
-    if (m === "animals") ANIMALS.forEach(a => v.push("voice/a_" + a.name, "animal/" + a.name));
+    if (m === "numbers") NUMS.slice(0, [3, 5, 8, 12][level("numbers")]).forEach(n => v.push("voice/n_" + n.n));
+    if (m === "animals") ANIMALS.forEach(a => { v.push("voice/a_" + a.name); if (!a.nosnd) v.push("animal/" + a.name); });
     if (m === "objects") OBJECTS.forEach(o => v.push("voice/o_" + o.k));
     preload(v);
   }
@@ -492,7 +536,7 @@
     roundId++; stopVoice(); S.pop(); mode = null;
     $("party").classList.remove("on");
     document.querySelectorAll(".mode").forEach(m => { m.style.animation = "none"; void m.offsetWidth; m.style.animation = ""; });
-    show("menu"); drawShelf();
+    show("menu"); drawShelf(); drawTix();
   }
   function drawShelf() {
     const st = save.stickers.slice(-9);
@@ -502,8 +546,17 @@
 
   // ---------- affirmations ----------
   let inAffirm = false;
+  function drawTix() {
+    const t = save.tickets || 0;
+    $("tix").textContent = t ? "🎟️".repeat(t) : "🔒";
+    $("tix").style.right = t ? "4px" : "2px";
+  }
   function openAffirm(el) {
-    ctx(); S.tap(); if (el) replay(el, "go"); say("voice/m_affirm");
+    ctx();
+    if (!(save.tickets > 0)) { // locked until she finishes a game
+      S.wrong(); if (el) replay(el, "no"); say("voice/locked"); return;
+    }
+    S.tap(); if (el) replay(el, "go"); say("voice/m_affirm");
     $("vlist").innerHTML = "";
     VIDEOS.forEach((v, i) => {
       const c = document.createElement("div"); c.className = "vcard";
@@ -512,18 +565,31 @@
       c.addEventListener("click", () => playVideo(v));
       $("vlist").appendChild(c);
     });
-    setTimeout(() => { inAffirm = true; show("affirm"); }, 300);
+    setTimeout(() => { inAffirm = true; show("affirm"); drawTitle(); }, 300);
+  }
+  function drawTitle() {
+    $("atitle").textContent = "💖 " + ((save.tickets || 0) > 0 ? "🎟️".repeat(save.tickets) : "Finish a game!");
   }
   const vid = $("vid");
+  function animalSound(a, tok) {
+    if (!a.nosnd) return playClip("animal/" + a.name, tok);
+    if (a.sfx) { S[a.sfx](); return wait(1000); }
+    return wait(150);
+  }
   function playVideo(v) {
+    if (!(save.tickets > 0)) { S.wrong(); say("voice/locked"); return; }
+    save.tickets--; persist(); drawTitle();
     stopVoice(); S.pop();
     vid.src = v.src; $("player").className = "on";
     const p = vid.play(); if (p && p.catch) p.catch(() => $("player").classList.add("paused"));
   }
   function closeVideo() { try { vid.pause(); } catch (e) {} vid.removeAttribute("src"); vid.load(); $("player").className = ""; }
   vid.addEventListener("click", () => { if (vid.paused) { vid.play(); $("player").classList.remove("paused"); } else { vid.pause(); $("player").classList.add("paused"); } });
-  vid.addEventListener("ended", () => { S.right(); confetti(18); setTimeout(closeVideo, 1400); });
-  $("vclose").addEventListener("click", () => { S.pop(); closeVideo(); });
+  vid.addEventListener("ended", () => {
+    S.right(); confetti(18);
+    setTimeout(() => { closeVideo(); if (!(save.tickets > 0)) { inAffirm = false; goHome(); } }, 1400);
+  });
+  $("vclose").addEventListener("click", () => { S.pop(); closeVideo(); if (!(save.tickets > 0)) { inAffirm = false; goHome(); } });
   $("home2").addEventListener("pointerdown", () => { closeVideo(); inAffirm = false; goHome(); });
 
   document.querySelectorAll(".mode").forEach(el => el.addEventListener("pointerdown", () => start(el.dataset.m, el)));
@@ -532,7 +598,7 @@
     if (busy || hinting) return;
     ctx(); S.boing(); replay($("card"), "boing");
     const a = $("card").querySelector(".animal");
-    if (mode === "animals" && a) { say("animal/" + answer.name); replay(a, "talk"); }
+    if (mode === "animals" && a) { stopVoice(); animalSound(answer, playTok); replay(a, "talk"); }
     else if (mode === "objects" && a && answer.sfx) { S[answer.sfx](); replay(a, "talk"); }
     else if (mode) say("voice/q_" + mode);
   });
@@ -554,7 +620,7 @@
   window.addEventListener("scrollDown", () => menuMove(1));
   window.addEventListener("longPressEnd", () => { if (!mode && !inAffirm) start(modes[menuSel].dataset.m, modes[menuSel]); });
 
-  bubbles(); drawShelf(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_affirm"]);
+  bubbles(); drawShelf(); drawTix(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_affirm", "voice/locked", "voice/ticket"]);
 })();
 </script>
 </body>

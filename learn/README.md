@@ -2,11 +2,11 @@
 
 A look-and-tap learning game for a toddler. A picture shows on top and three words sit below. Ask "what color is it?" and she taps the right word.
 
-- **Four games** on the start screen: 🎨 Colors (10 colors), 🔢 Numbers (count 1 to 5 things, tap the digit), 🐶 Animals (17 animals), 🚲 Objects (24 everyday things: car, basketball, bus, bike, chair, teddy bear… several make a fun sound).
-- **💖 Affirmations:** Ivan's short affirmation videos. Tap a picture to watch, ✖ to stop. To add one, put `videos/affirmation-N.mp4` (480 px wide H.264) and a `.jpg` thumbnail in `videos/` and add a line to `VIDEOS` in index.html.
+- **Four games** on the start screen: 🎨 Colors (10 colors), 🔢 Numbers (count up to 12 things, tap the digit), 🐶 Animals (33 animals), 🚲 Objects (44 everyday things: car, basketball, bus, bike, chair, teddy bear… several make a fun sound).
+- **💖 Affirmations:** Ivan's short affirmation videos, limited on purpose: finishing any game earns a 🎟️ (1 video play), at most 2 saved up. With no ticket the button shows 🔒 and the voice says "Finish a game to watch a video!". Tap a picture to watch, ✖ to stop. To add one, put `videos/affirmation-N.mp4` (480 px wide H.264) and a `.jpg` thumbnail in `videos/` and add a line to `VIDEOS` in index.html.
 - **Right answer:** the button turns green with sparkles, the picture hops, a happy tune plays and the voice says the word and cheers (animals then make their real sound, numbers count out loud while each thing bounces). A star flies up to the top.
 - **Wrong answer:** the button wiggles and greys out, the color face goes "oh!", and the voice says "Try again!". She keeps going until she finds it.
-- **Numbers, Animals and Objects start easy and grow with her.** First 2 big choices, numbers 1-3 and 6 familiar animals (cow, dog, cat, duck, pig, sheep), and a win needs only 3 stars. After 2 wins: 3 choices, numbers to 4, 11 animals, 4 stars. After 5 wins: everything, 5 stars. Colors always plays at the full level.
+- **Numbers, Animals and Objects start easy and grow with her.** First 2 big choices, numbers 1-3 and 6 familiar animals (cow, dog, cat, duck, pig, sheep), and a win needs only 3 stars. After 2 wins: 3 choices, numbers to 4, 11 animals, 4 stars. After 5 wins: everything, 5 stars. Numbers keeps growing: 1-3, 1-5, 1-8, then 1-12 after 8 wins. Colors always plays at the full level.
 - **Numbers counts smiley "color friends"** (the same kind of face as in Colors) most of the time, otherwise fun objects. Things sit on fixed dice-style spots so nothing gets cut off.
 - **Gentle hints:** a wrong tap in Numbers counts the things out loud together; in Animals the animal makes its sound again. Then the right word glows, so she always finds it.
 - **Stickers:** every win in Numbers, Animals or Objects gives a new sticker that goes on the shelf at the bottom of the start screen (🎁 on those buttons). Saved on the device.

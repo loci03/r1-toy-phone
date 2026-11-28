@@ -17,15 +17,15 @@
   @keyframes floaty { from { transform: translateY(300px); } to { transform: translateY(-80px); } }
 
   /* ---------- home ---------- */
-  .mode { position: absolute; width: 108px; height: 82px; border-radius: 20px; border: 3px solid #2b2b2b; box-shadow: inset 0 -6px 0 #0002;
-          display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 17px; font-weight: 800; color: #2b2b2b; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
-  .mode span { font-size: 34px; line-height: 1.15; display: inline-block; animation: wob 2.4s ease-in-out infinite; }
-  .mode.wide { width: 220px; height: 46px; flex-direction: row; gap: 10px; font-size: 21px; }
-  .mode.wide span { font-size: 26px; }
+  .mode { position: absolute; width: 108px; height: 56px; border-radius: 18px; border: 3px solid #2b2b2b; box-shadow: inset 0 -5px 0 #0002; padding: 0 3px;
+          display: flex; flex-direction: row; gap: 4px; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #2b2b2b; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .mode span { font-size: 25px; line-height: 1; display: inline-block; animation: wob 2.4s ease-in-out infinite; }
+  .mode.wide { width: 220px; height: 44px; gap: 10px; font-size: 20px; }
+  .mode.wide span { font-size: 24px; }
   .mode:active { transform: scale(.93); }
   .mode.go { animation: boing .35s; }
-  .gift { position: absolute; right: 2px; top: -8px; font-size: 18px !important; animation: wob 1.2s ease-in-out infinite !important; }
-  #shelf { position: absolute; left: 10px; width: 220px; top: 235px; height: 42px; border-radius: 16px; background: #fff; border: 3px dashed #c9b88f;
+  .gift { position: absolute; right: 1px; top: -9px; font-size: 15px !important; animation: wob 1.2s ease-in-out infinite !important; }
+  #shelf { position: absolute; left: 10px; width: 220px; top: 238px; height: 40px; border-radius: 16px; background: #fff; border: 3px dashed #c9b88f;
            display: flex; align-items: center; justify-content: center; gap: 1px; font-size: 21px; overflow: hidden; }
   #shelf small { font-size: 12px; font-weight: 700; color: #a08a5c; text-align: center; line-height: 1.1; }
   #shelf span { display: inline-block; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
@@ -96,6 +96,9 @@
   .friend i.l { left: 27%; } .friend i.r { right: 27%; }
   .friend b { position: absolute; left: 31%; top: 55%; width: 38%; height: 17%; border: 3px solid #2b2b2b; border-top: 0; border-radius: 0 0 20px 20px; }
   .friend.dk i { background: #fff; } .friend.dk b { border-color: #fff; }
+  .letter { font-size: 66px; font-weight: 900; line-height: 1; letter-spacing: 2px; -webkit-text-stroke: 3px #2b2b2b; paint-order: stroke fill; animation: bob 1.6s ease-in-out infinite; }
+  .letter small { font-size: 48px; }
+  .pop { position: absolute; right: 4px; bottom: 6px; font-size: 34px; animation: cardIn .5s cubic-bezier(.3,1.7,.5,1); }
   .animal { font-size: 78px; line-height: 1; display: inline-block; animation: bob 1.6s ease-in-out infinite; }
   @keyframes bob { 0%,100% { transform: translateY(2px) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
   .animal.talk { animation: talk .25s 4; }
@@ -138,11 +141,13 @@
 <div id="bg"></div>
 
 <div id="menu" class="screen on">
-  <div class="mode" data-m="colors"  style="left:10px;top:6px;background:#ffe14d"><span>🎨</span>Colors</div>
-  <div class="mode" data-m="numbers" style="left:122px;top:6px;background:#8fd3ff;animation-delay:.08s"><span style="animation-delay:-.8s">🔢</span>Numbers<span class="gift">🎁</span></div>
-  <div class="mode" data-m="animals" style="left:10px;top:94px;background:#a7f0a0;animation-delay:.16s"><span style="animation-delay:-1.6s">🐶</span>Animals<span class="gift" style="animation-delay:-.6s !important">🎁</span></div>
-  <div class="mode" data-m="objects" style="left:122px;top:94px;background:#ffb38a;animation-delay:.24s"><span style="animation-delay:-1.2s">🚲</span>Objects<span class="gift" style="animation-delay:-.3s !important">🎁</span></div>
-  <div class="mode wide" data-m="affirm" style="left:10px;top:182px;background:#ffc6e4;animation-delay:.32s"><span style="animation-delay:-.4s">💖</span>Affirmations<span id="tix" class="gift"></span></div>
+  <div class="mode" data-m="colors"  style="left:10px;top:8px;background:#ffe14d"><span>🎨</span>Colors</div>
+  <div class="mode" data-m="numbers" style="left:122px;top:8px;background:#8fd3ff;animation-delay:.06s"><span style="animation-delay:-.8s">🔢</span>Numbers<span class="gift">🎁</span></div>
+  <div class="mode" data-m="animals" style="left:10px;top:68px;background:#a7f0a0;animation-delay:.12s"><span style="animation-delay:-1.6s">🐶</span>Animals<span class="gift" style="animation-delay:-.6s !important">🎁</span></div>
+  <div class="mode" data-m="objects" style="left:122px;top:68px;background:#ffb38a;animation-delay:.18s"><span style="animation-delay:-1.2s">🚲</span>Objects<span class="gift" style="animation-delay:-.3s !important">🎁</span></div>
+  <div class="mode" data-m="abc" style="left:10px;top:128px;background:#c9b6ff;animation-delay:.24s"><span style="animation-delay:-.5s">🔤</span>ABCs<span class="gift" style="animation-delay:-.9s !important">🎁</span></div>
+  <div class="mode" data-m="foods" style="left:122px;top:128px;background:#ffe08a;animation-delay:.3s"><span style="animation-delay:-1.9s">🍓</span>Foods<span class="gift" style="animation-delay:-.45s !important">🎁</span></div>
+  <div class="mode wide" data-m="affirm" style="left:10px;top:190px;background:#ffc6e4;animation-delay:.32s"><span style="animation-delay:-.4s">💖</span>Affirmations<span id="tix" class="gift"></span></div>
   <div id="shelf"></div>
 </div>
 
@@ -192,7 +197,7 @@
   const animalLabel = (a) => a.label || a.name;
   const THINGS = ["🍎", "🐟", "🎈", "🦆", "🍓", "🐞", "🌸", "🍌", "🚗", "🧸", "🍪"];
   const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ({ name: String(n), n }));
-  const CARD_BG = { numbers: ["#fff3d6", "#ffe9f4", "#e8f6ff", "#eaffea"], animals: ["#e3f6ff", "#fff3d6", "#f1eaff", "#eaffea"], objects: ["#fff0e3", "#e8f6ff", "#f1eaff", "#eaffea"] };
+  const CARD_BG = { numbers: ["#fff3d6", "#ffe9f4", "#e8f6ff", "#eaffea"], animals: ["#e3f6ff", "#fff3d6", "#f1eaff", "#eaffea"], objects: ["#fff0e3", "#e8f6ff", "#f1eaff", "#eaffea"], foods: ["#fff6e0", "#ffeef4", "#eefbe8", "#eef4ff"], abc: ["#fffdf3", "#f3f8ff", "#fff3fb", "#f3fff5"] };
   // Objects: everyday things a toddler can name. k = voice clip key (audio/voice/o_<k>.mp3), sfx = optional fun sound
   const OBJECTS = [
     { name: "car", k: "car", e: "🚗", sfx: "horn" }, { name: "basketball", k: "basketball", e: "🏀", sfx: "bounce" }, { name: "bus", k: "bus", e: "🚌", sfx: "bighorn" },
@@ -211,10 +216,36 @@
     { name: "cake", k: "cake", e: "🎂" }, { name: "crown", k: "crown", e: "👑" }, { name: "sun", k: "sun", e: "☀️" },
     { name: "moon", k: "moon", e: "🌙" }, { name: "star", k: "star", e: "⭐", sfx: "twinkle" }
   ];
+  // ABCs: letter, its word and picture ("A is for apple"); voice clip audio/voice/l_<k>.mp3 says "A! A is for apple!"
+  const LETTER_COLORS = ["#ff4040", "#ff9a1f", "#ffd21f", "#3ccf5a", "#2f8cff", "#9b59ff", "#ff7ec8"];
+  const ABC = [["a","🍎"],["b","🏀"],["c","🐱"],["d","🐶"],["e","🥚"],["f","🐟"],["g","🍇"],["h","🎩"],["i","🍦"],["j","🧃"],["k","🪁"],["l","🦁"],["m","🌙"],
+               ["n","👃"],["o","🍊"],["p","🐷"],["q","👑"],["r","🐰"],["s","☀️"],["t","🐯"],["u","☂️"],["v","🚐"],["w","🐳"],["x","🦊"],["y","🪀"],["z","🦓"]]
+    .map(([k, e], i) => ({ name: k.toUpperCase(), k, e, col: LETTER_COLORS[i % LETTER_COLORS.length] }));
+  // Foods: clip = reuse an Objects clip when the word is the same; sfx = fun sound; voice clip audio/voice/f_<k>.mp3 otherwise
+  const FOODS = [
+    { name: "apple", k: "apple", e: "🍎", clip: "o_apple", sfx: "crunch" }, { name: "banana", k: "banana", e: "🍌", clip: "o_banana" }, { name: "grapes", k: "grapes", e: "🍇" },
+    { name: "strawberry", k: "strawberry", e: "🍓" }, { name: "cookie", k: "cookie", e: "🍪", clip: "o_cookie", sfx: "crunch" }, { name: "pizza", k: "pizza", e: "🍕", clip: "o_pizza" },
+    { name: "carrot", k: "carrot", e: "🥕", sfx: "crunch" }, { name: "milk", k: "milk", e: "🥛", sfx: "slurp" }, { name: "egg", k: "egg", e: "🥚" },
+    { name: "ice cream", k: "icecream", e: "🍦", clip: "o_icecream" }, { name: "watermelon", k: "watermelon", e: "🍉" }, { name: "bread", k: "bread", e: "🍞" },
+    { name: "cheese", k: "cheese", e: "🧀" }, { name: "orange", k: "orange", e: "🍊" },
+    { name: "broccoli", k: "broccoli", e: "🥦", sfx: "crunch" }, { name: "corn", k: "corn", e: "🌽", sfx: "crunch" }, { name: "cake", k: "cake", e: "🎂", clip: "o_cake" },
+    { name: "cupcake", k: "cupcake", e: "🧁" }, { name: "sandwich", k: "sandwich", e: "🥪" }, { name: "pancakes", k: "pancakes", e: "🥞" },
+    { name: "spaghetti", k: "spaghetti", e: "🍝", sfx: "slurp" }, { name: "chicken", k: "chicken", e: "🍗" }, { name: "rice", k: "rice", e: "🍚" },
+    { name: "juice", k: "juice", e: "🧃", sfx: "slurp" }, { name: "pear", k: "pear", e: "🍐" }, { name: "blueberries", k: "blueberries", e: "🫐" },
+    { name: "potato", k: "potato", e: "🥔" }, { name: "tomato", k: "tomato", e: "🍅" }, { name: "cherries", k: "cherries", e: "🍒" },
+    { name: "lemon", k: "lemon", e: "🍋" }, { name: "popcorn", k: "popcorn", e: "🍿", sfx: "popcorn" }, { name: "avocado", k: "avocado", e: "🥑" },
+    { name: "cereal", k: "cereal", e: "🥣", sfx: "crunch" }, { name: "hot dog", k: "hotdog", e: "🌭" }, { name: "french fries", k: "fries", e: "🍟", sfx: "crunch" }
+  ];
+  // the voice clip that names an answer in each game
+  const wordClip = (o) => mode === "objects" ? "voice/o_" + o.k : mode === "foods" ? "voice/" + (o.clip || "f_" + o.k)
+    : mode === "abc" ? "voice/l_" + o.k : "voice/a_" + o.name;
   // Affirmation videos Ivan made. To add one: put videos/affirmation-N.mp4 + .jpg in learn/videos and add a line here.
   const VIDEOS = [
     { src: "videos/affirmation-1.mp4", thumb: "videos/affirmation-1.jpg" },
-    { src: "videos/affirmation-2.mp4", thumb: "videos/affirmation-2.jpg" }
+    { src: "videos/affirmation-2.mp4", thumb: "videos/affirmation-2.jpg" },
+    { src: "videos/affirmation-3.mp4", thumb: "videos/affirmation-3.jpg" },
+    { src: "videos/affirmation-4.mp4", thumb: "videos/affirmation-4.jpg" },
+    { src: "videos/affirmation-5.mp4", thumb: "videos/affirmation-5.jpg" }
   ];
   const STICKERS = ["🦄", "🌈", "🚀", "🦋", "🍦", "🐳", "🦖", "🍩", "🎀", "🐼", "🧁", "🐙", "🌻", "🚂", "🐞", "🍭", "🐬", "🎈", "🦒", "🐧"];
   const FRIEND_COLORS = COLORS.filter(c => c.name !== "white");
@@ -289,6 +320,8 @@
     snip:    () => { tone(3000, 0, .04, "square", .08, .5); tone(3000, .18, .04, "square", .08, .5); },
     crunch:  () => [0, .05, .11, .16].forEach(t => tone(500 + Math.random() * 900, t, .04, "square", .08, .4)),
     twinkle: () => [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, i * .08, .3, "sine", .08)),
+    slurp:   () => { tone(300, 0, .5, "sawtooth", .05, 2.5); tone(600, .05, .45, "sine", .08, 2); },
+    popcorn: () => [0, .1, .17, .3, .36, .5].forEach(t => tone(700 + Math.random() * 500, t, .05, "square", .1, .4)),
     fanfare: () => [[523,0],[523,.15],[523,.3],[659,.45],[784,.7],[659,.95],[784,1.1],[1047,1.3]].forEach(([f,t]) => { tone(f, t, .3, "triangle", .2); tone(f / 2, t, .3, "sine", .1); })
   };
 
@@ -363,6 +396,8 @@
     if (mode === "colors") return COLORS;
     if (mode === "numbers") return NUMS.slice(0, [3, 5, 8, 12][lv]);
     if (mode === "objects") return OBJECTS.slice(0, [6, 12, OBJECTS.length][lv]);
+    if (mode === "foods") return FOODS.slice(0, [6, 14, FOODS.length][lv]);
+    if (mode === "abc") return ABC.slice(0, [6, 13, ABC.length][lv]);
     return ANIMALS.slice(0, [6, 11, ANIMALS.length][lv]);
   }
   let wrongs = 0, hinting = false;
@@ -394,6 +429,9 @@
         else { s.textContent = t; s.style.fontSize = Math.round(size * .82) + "px"; }
         card.appendChild(s);
       });
+    } else if (mode === "abc") {
+      card.style.background = CARD_BG.abc[rnd(4)];
+      card.innerHTML = `<span class="letter" style="color:${answer.col}">${answer.name}<small>${answer.k}</small></span>`;
     } else {
       card.style.background = CARD_BG[mode][rnd(4)];
       card.innerHTML = `<span class="animal">${answer.e}</span>`;
@@ -403,7 +441,7 @@
     const box = $("answers"); box.innerHTML = "";
     opts.forEach((o, i) => {
       const b = document.createElement("div");
-      b.className = "ans" + (mode === "numbers" ? " num" : "") + (nOpts === 2 ? " two" : "");
+      b.className = "ans" + (mode === "numbers" || mode === "abc" ? " num" : "") + (nOpts === 2 ? " two" : "");
       b.style.top = (nOpts === 2 ? 162 + i * 58 : 158 + i * 40) + "px"; b.style.animationDelay = (.08 * i + .15) + "s";
       b.textContent = o.label || o.name;
       b.addEventListener("pointerdown", () => choose(o, b, id));
@@ -436,7 +474,8 @@
       } else {
         await playClip("voice/retry" + rnd(3), tok); if (id !== roundId) return;
         const an = card.querySelector(".animal"); if (an) replay(an, "talk");
-        if (mode === "objects") { if (answer.sfx) S[answer.sfx](); await playClip("voice/o_" + answer.k, tok); }
+        if (mode === "abc") showPop(answer);
+        if (mode === "objects" || mode === "foods" || mode === "abc") { if (answer.sfx) S[answer.sfx](); await playClip(wordClip(answer), tok); }
         else await animalSound(answer, tok);
       }
       if (id !== roundId) return;
@@ -445,7 +484,7 @@
       return;
     }
     busy = true;
-    btn.className = "ans ok" + (mode === "numbers" ? " num" : "") + (btn.classList.contains("two") ? " two" : ""); btn.textContent = "✅ " + (o.label || o.name);
+    btn.className = "ans ok" + (mode === "numbers" || mode === "abc" ? " num" : "") + (btn.classList.contains("two") ? " two" : ""); btn.textContent = "✅ " + (o.label || o.name);
     document.querySelectorAll(".ans").forEach(b => b !== btn && b.classList.add("out"));
     const r = btn.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 12);
     S.right(); replay(card, "happy");
@@ -453,6 +492,16 @@
 
     if (mode === "colors") {
       await wait(200); await say("voice/c_" + o.name, praise());
+    } else if (mode === "abc") {
+      await wait(200); stopVoice(); const tok = playTok;
+      showPop(o); await playClip(wordClip(o), tok); if (id !== roundId) return;
+      await wait(100); await playClip(praise(), tok);
+    } else if (mode === "foods") {
+      await wait(200); stopVoice(); const tok = playTok;
+      await playClip(wordClip(o), tok); if (id !== roundId) return;
+      const an = card.querySelector(".animal"); if (an) replay(an, "talk");
+      if (o.sfx) { S[o.sfx](); await wait(700); } if (id !== roundId) return;
+      await playClip(Math.random() < .5 ? "voice/yum" : praise(), tok);
     } else if (mode === "objects") {
       await wait(200); stopVoice(); const tok = playTok;
       await playClip("voice/o_" + o.k, tok); if (id !== roundId) return;
@@ -530,6 +579,8 @@
     if (m === "numbers") NUMS.slice(0, [3, 5, 8, 12][level("numbers")]).forEach(n => v.push("voice/n_" + n.n));
     if (m === "animals") ANIMALS.forEach(a => { v.push("voice/a_" + a.name); if (!a.nosnd) v.push("animal/" + a.name); });
     if (m === "objects") OBJECTS.forEach(o => v.push("voice/o_" + o.k));
+    if (m === "foods") FOODS.forEach(o => v.push("voice/" + (o.clip || "f_" + o.k))), v.push("voice/yum");
+    if (m === "abc") ABC.forEach(o => v.push("voice/l_" + o.k));
     preload(v);
   }
   function goHome() {
@@ -541,7 +592,7 @@
   function drawShelf() {
     const st = save.stickers.slice(-9);
     $("shelf").innerHTML = st.length ? st.map((x, i) => `<span style="animation-delay:${i * .06}s">${x}</span>`).join("")
-      : "<small>🎁 Win stickers in Numbers,<br>Animals and Objects!</small>";
+      : "<small>🎁 Win a sticker in every game<br>(Colors wins a trophy)!</small>";
   }
 
   // ---------- affirmations ----------
@@ -571,6 +622,10 @@
     $("atitle").textContent = "💖 " + ((save.tickets || 0) > 0 ? "🎟️".repeat(save.tickets) : "Finish a game!");
   }
   const vid = $("vid");
+  function showPop(o) {
+    const card = $("card"); if (card.querySelector(".pop")) return;
+    const p = document.createElement("span"); p.className = "pop"; p.textContent = o.e; card.appendChild(p);
+  }
   function animalSound(a, tok) {
     if (!a.nosnd) return playClip("animal/" + a.name, tok);
     if (a.sfx) { S[a.sfx](); return wait(1000); }
@@ -599,7 +654,7 @@
     ctx(); S.boing(); replay($("card"), "boing");
     const a = $("card").querySelector(".animal");
     if (mode === "animals" && a) { stopVoice(); animalSound(answer, playTok); replay(a, "talk"); }
-    else if (mode === "objects" && a && answer.sfx) { S[answer.sfx](); replay(a, "talk"); }
+    else if ((mode === "objects" || mode === "foods") && a && answer.sfx) { S[answer.sfx](); replay(a, "talk"); }
     else if (mode) say("voice/q_" + mode);
   });
 
@@ -620,7 +675,7 @@
   window.addEventListener("scrollDown", () => menuMove(1));
   window.addEventListener("longPressEnd", () => { if (!mode && !inAffirm) start(modes[menuSel].dataset.m, modes[menuSel]); });
 
-  bubbles(); drawShelf(); drawTix(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_affirm", "voice/locked", "voice/ticket"]);
+  bubbles(); drawShelf(); drawTix(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_abc", "voice/m_foods", "voice/m_affirm", "voice/locked", "voice/ticket"]);
 })();
 </script>
 </body>

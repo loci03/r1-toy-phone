@@ -14,7 +14,7 @@ A tap-and-chomp game for Ariel. Hungry alligators wait at the bottom of the scre
 Voice clips are copies of Ariel Learns' recorded voice (`audio/voice/`, Qwen3-TTS VoiceDesign on the Mac mini). Chomps, crunches, plops and the fanfare are made on the fly with Web Audio.
 
 ## Art
-The alligators and rocks are original SVG drawings in `index.html`. Foods are emoji (🥒 is the pickle, 🍣 the sushi).
+The alligators are original SVG drawings seen from above (snout pointing up the lane, wagging tail, some wear a bow, flower or heart); the rocks are SVG too, both in `index.html`. Foods are emoji (🥒 is the pickle, 🍣 the sushi).
 
 ## Install on the R1
 1. On the R1: open the creations card → create → "add via QR code".

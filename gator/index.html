@@ -25,26 +25,33 @@
   .gator { position: absolute; display: flex; align-items: center; justify-content: center; }
   .gator svg { width: 100%; height: 100%; overflow: visible; }
   .gator .up { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
-  .gator.chew .up { animation: chompUp 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .gator.chew.idle .up { animation: idleChomp .7s ease-in-out; }
+  @keyframes idleChomp { 30%,70% { transform: scaleY(.55); } }
+  .gator svg { will-change: transform; }
   @keyframes chompUp { 0%,40%,100% { transform: none; } 55%,80% { transform: scaleY(.55); } }
   .gator.wide .up { animation: none; transform: scaleY(.3) scaleX(1.06); }
-  .gator.munch .up { animation: munchUp .26s ease-in-out 4; }
+  .gator.munch .up { animation: munchUp .18s ease-in-out 3; }
   @keyframes munchUp { 50% { transform: scaleY(.5); } }
-  .gator .tail { transform-box: fill-box; transform-origin: 50% 0; animation: wag 1.3s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .gator .tail { transform-box: fill-box; transform-origin: 50% 0; }
+  .gator.idle .tail { animation: wag .35s ease-in-out 2; }
   @keyframes wag { 0%,100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
-  .gator .legs { transform-box: fill-box; transform-origin: 50% 50%; animation: paddle .9s ease-in-out infinite; }
+  .gator .legs { transform-box: fill-box; transform-origin: 50% 50%; }
   @keyframes paddle { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.94); } }
-  .gator.munch .tail { animation-duration: .35s; }
-  .gator.munch svg { animation: happyHop 1.1s ease; }
+  .gator.munch .tail { animation: wag .2s ease-in-out 3; }
+  .gator.munch svg { animation: happyHop .55s ease; }
   @keyframes happyHop { 0%,100% { transform: none; } 25% { transform: translateY(-10px) scale(1.08, .94); } 50% { transform: translateY(0) scale(1.1, .9); } 75% { transform: translateY(-5px) rotate(4deg); } }
   .gator.nope svg { animation: shake .5s; }
   @keyframes shake { 0%,100% { transform: none; } 20% { transform: rotate(-10deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(5deg); } }
   .gator.done { opacity: .35; filter: grayscale(.7); transition: opacity .4s, filter .4s; }
-  .gator.hint svg { animation: hintGlow 1s ease-in-out infinite; }
+  .gator.hint svg { animation: hintPulse .6s ease-in-out infinite; }
+  @keyframes hintPulse { 50% { transform: scale(1.1); } }
+  .lane.glow::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 4px; height: 150px; border-radius: 40px; background: radial-gradient(#fff9, #fff0 70%); pointer-events: none; }
   @keyframes hintGlow { 0%,100% { transform: none; filter: drop-shadow(0 0 0 #fff); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ffe14d); } }
   .gator.drop { animation: popIn .5s cubic-bezier(.3,1.7,.5,1) both; }
   @keyframes popIn { from { transform: translateY(40px) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
-  .eyes .lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 4s infinite; animation-delay: var(--d, 0s); }
+  .eyes .lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+  .gator.blink .lid { animation: blinkOnce .22s; }
+  @keyframes blinkOnce { 50% { transform: scaleY(1); } }
   @keyframes blink { 0%,92%,100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
   .gator.munch .pupil, .gator.wide .pupil { transform: translateY(-1.5px); }
   .pupil { transition: transform .2s; }
@@ -84,21 +91,22 @@
   .gator.munch .happy { opacity: 1; }
   .gator.munch .lid { animation: none; transform: scaleY(1); }
   .gator .cheek { transform-box: fill-box; transform-origin: 50% 50%; }
-  .gator.munch .cheek { animation: puff .26s ease-in-out 4; }
+  .gator.munch .cheek { animation: puff .18s ease-in-out 3; }
   @keyframes puff { 50% { transform: scale(1.9); opacity: .9; } }
   .gator .lump { opacity: 0; }
-  .gator.gulp .lump { animation: lump .75s ease-in forwards; }
+  .gator.gulp .lump { animation: lump .6s ease-in forwards; }
   @keyframes lump { 0% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(30px) scale(1.2); } 100% { opacity: 0; transform: translateY(34px) scale(1.4); } }
   .gator .belly { transform-box: fill-box; transform-origin: 50% 50%; }
-  .gator.gulp .belly { animation: tummy .5s .5s ease-out; }
+  .gator.gulp .belly { animation: tummy .45s .4s ease-out; }
   @keyframes tummy { 40% { transform: scale(1.22, 1.08); } 70% { transform: scale(.95, 1); } }
-  .gator.gulp svg { animation: happyHop .9s .55s ease; }
+  .gator.gulp svg { animation: happyHop .6s .45s ease; }
   .gator.stretch { z-index: 6; }
   #river { position: absolute; left: 0; right: 0; height: 54px; background: linear-gradient(#ffffff00, #ffffff55 30%, #ffffff55 70%, #ffffff00); }
   #river::before, #river::after { content: ""; position: absolute; left: -40px; right: -40px; height: 2px; top: 14px; background: repeating-linear-gradient(90deg, #ffffffaa 0 14px, transparent 14px 34px); animation: flow 2.5s linear infinite; }
   #river::after { top: 38px; animation-direction: reverse; }
   @keyframes flow { to { transform: translateX(34px); } }
-  .item.caught { transition: left .1s, transform .1s; z-index: 7; }
+  .item { left: 0; will-change: transform; }
+  .item.caught { transition: transform .08s; z-index: 7; }
   .item.gulp { transition: top .22s ease-in, transform .22s ease-in; }
   .item.splash { animation: splash .5s ease-out forwards; }
   @keyframes splash { 0% { transform: none; } 30% { transform: translateY(10px) scale(1.1, .8); } 100% { transform: translateY(30px) scale(.4); opacity: 0; } }
@@ -153,7 +161,7 @@
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // auto-update: the R1 can keep an old copy of this page, so ask for the newest version number and reload if it changed
-  const VERSION = "4";
+  const VERSION = "5";
   try {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (j && j.v && j.v !== VERSION && new URLSearchParams(location.search).get("v") !== j.v) location.replace(location.pathname + "?v=" + j.v);
@@ -256,6 +264,7 @@
     wrong:   () => { tone(300, 0, .18, "square", .07, .8); tone(220, .18, .28, "square", .07, .7); },
     snap:    () => { tone(900, 0, .05, "square", .12, .4); tone(140, .02, .12, "sine", .25, .5); },
     star:    () => { tone(1320, 0, .12, "sine", .15); tone(1760, .08, .25, "sine", .15); },
+    clack:   () => { const c = ctx(); if (!c) return; try { const n = c.sampleRate * .09, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = .55; src.connect(g).connect(c.destination); src.start(); } catch (e) {} tone(150, 0, .09, "square", .2, .4); tone(1100, 0, .03, "square", .1, .5); },
     gulp:    () => { tone(300, 0, .5, "sine", .2, .35); },
     stretch: () => { tone(220, 0, .2, "triangle", .14, 3.2); tone(330, .02, .18, "sine", .08, 2.6); },
     ding:    () => { tone(1320, 0, .15, "sine", .12); tone(1760, .1, .3, "sine", .12); },
@@ -276,7 +285,7 @@
     }
     return clipCache[name];
   }
-  const preload = (names) => names.forEach(n => loadClip(n).catch(() => {}));
+  const preload = async (names) => { for (const n of names) { try { await loadClip(n); } catch (e) {} await wait(60); } };
   let current = null, playTok = 0;
   function stopVoice() { playTok++; try { if (current) { current.onended = null; current.stop(); } } catch (e) {} current = null; }
   function playClip(name, tok) {
@@ -362,7 +371,7 @@
       g.style.cssText = `left:${(lw - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;--d:-${(Math.random() * 2.6).toFixed(2)}s;animation-delay:${i * .08}s;--reach:${-reach}px;--torso:${(60 + reach) / 60}`;
       g.innerHTML = gatorSVG(cols[i].c, rnd(4));
       lane.appendChild(g); field.appendChild(lane);
-      const L = { i, el: lane, g, x: i * lw + lw / 2, tol: Math.min(lw / 2, 46), busy: false };
+      const L = { i, el: lane, g, x: i * lw + lw / 2, tol: n === 1 ? 58 : lw / 2, busy: false };
       lane.addEventListener("pointerdown", (e) => { e.preventDefault(); chomp(L); });
       return L;
     });
@@ -384,7 +393,7 @@
     $("field").appendChild(el);
     const dur = p.cross * (lanes.length === 1 ? .8 : 1); // one gator: a bit faster, a speed test
     const it = { el, rock, food: f, dir, x: dir > 0 ? -ITEM / 2 : 240 + ITEM / 2, v: (240 + ITEM) / dur, done: false, t0: 0 };
-    el.style.left = (it.x - ITEM / 2) + "px";
+    el.style.transform = `translate3d(${it.x - ITEM / 2}px,0,0)`;
     items.push(it); spawned++; sinceSwitch++;
   }
   const laneOf = (it) => lanes.find(L => Math.abs(it.x - L.x) <= L.tol);
@@ -394,10 +403,11 @@
     const dt = Math.min(60, t - (lastT || t)); lastT = t;
     for (const it of items.slice()) {
       if (it.done) continue;
-      it.x += it.dir * it.v * dt; it.el.style.left = (it.x - ITEM / 2) + "px";
-      it.el.style.transform = `rotate(${Math.sin(t / 260) * 10}deg) translateY(${Math.sin(t / 380) * 3}px)`;
+      it.x += it.dir * it.v * dt;
+      it.el.style.transform = `translate3d(${(it.x - ITEM / 2).toFixed(1)}px,${(Math.sin(t / 380) * 3).toFixed(1)}px,0) rotate(${(Math.sin(t / 260) * 10).toFixed(1)}deg)`;
       if (level() === 0) { // first game: the gator under the food glows to show when to tap
-        const L = laneOf(it); lanes.forEach(o => o.g.classList.toggle("hint", !it.rock && o === L && !o.busy));
+        const L = it.rock ? null : laneOf(it);
+        if (L !== hintLane) { lanes.forEach(o => { o.g.classList.toggle("hint", o === L); o.el.classList.toggle("glow", o === L); }); hintLane = L; }
       }
       if ((it.dir > 0 && it.x > 240 + ITEM / 2) || (it.dir < 0 && it.x < -ITEM / 2)) passBy(it);
     }
@@ -410,7 +420,8 @@
     requestAnimationFrame(tick);
   }
 
-  function finish(it) { it.done = true; items = items.filter(i => i !== it); lanes.forEach(o => o.g.classList.remove("hint")); }
+  let hintLane = null;
+  function finish(it) { it.done = true; items = items.filter(i => i !== it); hintLane = null; lanes.forEach(o => { o.g.classList.remove("hint"); o.el.classList.remove("glow"); }); }
 
   // floated away: food just drifts off; a rock that nobody ate gets a happy ding
   function passBy(it) {
@@ -423,36 +434,37 @@
     if (!running || L.busy) return;
     ctx(); const id = roundId, g = L.g;
     const it = items.find(i => !i.done && laneOf(i) === L);
-    L.busy = true; g.classList.remove("chew", "hint");
+    L.busy = true; g.classList.remove("chew", "hint", "munch", "gulp", "nope", "idle");
     g.classList.add("stretch", "wide"); S.stretch();
-    if (it) { finish(it); }
-    await wait(170);
-    if (!it) { // missed: snap at the air and pull back
-      S.snap(); g.classList.remove("wide"); await wait(160); g.classList.remove("stretch"); await wait(200);
+    if (it) finish(it);
+    if (!it) { // nothing there: lunge anyway, SNAP at the air and spring back
+      await wait(230); S.clack(); g.classList.remove("wide"); await wait(140);
+      g.classList.add("wide"); await wait(90); S.clack(); g.classList.remove("wide"); await wait(110);
+      g.classList.remove("stretch"); await wait(170);
       g.classList.add("chew"); L.busy = false; return;
     }
-    // caught it! the jaws close on it and the neck pulls back
-    it.el.classList.add("caught"); it.el.style.left = (L.x - ITEM / 2) + "px"; it.el.style.transform = "scale(.6)";
-    g.classList.remove("wide"); await wait(110); it.el.remove();
-    g.classList.remove("stretch"); await wait(180); if (id !== roundId) return;
+    await wait(150);
+    // caught it! SNAP, the jaws close on it and the body springs back
+    it.el.classList.add("caught"); it.el.style.transform = `translate3d(${L.x - ITEM / 2}px,0,0) scale(.6)`;
+    await wait(60); S.clack(); g.classList.remove("wide"); await wait(70); it.el.remove();
+    g.classList.remove("stretch"); await wait(170); if (id !== roundId) return;
     const mx = L.x, my = 34 + FIELD_H - 70;
     if (it.rock) { // ouch! a rock
-      replay(g, "nope"); S.crack(); burst(mx, my, ["💥", "😖", "🪨"], 7);
+      replay(g, "nope"); S.crack(); burst(mx, my, ["💥", "😖", "🪨"], 6);
       say("voice/retry" + rnd(3));
-      await wait(700); if (id !== roundId) return;
-    } else {
-      const f = it.food;
-      replay(g, "munch"); S.chomp(); burst(mx, my - 40, [f[0], "✨", f[0], "💖"], 8);
-      say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
-      await wait(1050); if (id !== roundId) return;
-      g.classList.remove("munch"); replay(g, "gulp"); S.gulp(); await wait(650); S.burp(); burst(mx, my, ["💖", "⭐", "😋"], 7);
-      await wait(250); if (id !== roundId) return;
-      await flyStar(mx, my); if (id !== roundId) return;
-      if (stars >= GOAL) { running = false; await wait(700); if (id === roundId) party(); return; }
-      await wait(300);
+      await wait(500); if (id !== roundId) return;
+      g.classList.remove("nope"); g.classList.add("chew"); L.busy = false;
+      return;
     }
-    g.classList.remove("munch", "nope", "gulp"); g.classList.add("chew"); L.busy = false;
-    nextSpawn = Math.max(nextSpawn, performance.now() + P().gap);
+    const f = it.food;
+    replay(g, "munch"); S.chomp(); burst(mx, my - 40, [f[0], "✨", f[0], "💖"], 6);
+    say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
+    flyStar(mx, my).then(() => { if (stars >= GOAL && id === roundId) { running = false; setTimeout(() => { if (id === roundId) party(); }, 1200); } });
+    await wait(560); if (id !== roundId) return;
+    // she can tap again right away; the swallow plays on unless she does
+    g.classList.remove("munch"); g.classList.add("chew", "gulp"); L.busy = false; S.gulp();
+    await wait(700); if (id !== roundId || !g.classList.contains("gulp")) return;
+    S.burp(); g.classList.remove("gulp");
   }
 
   function flyStar(x, y) {
@@ -464,6 +476,13 @@
       setTimeout(() => { s.remove(); stars++; drawStars(); S.star(); res(); }, 720);
     });
   }
+
+  setInterval(() => {
+    const gs = [...document.querySelectorAll(".screen.on .gator.chew, #party.on .gator")].filter(g => !g.classList.contains("stretch"));
+    if (!gs.length) return; const g = gs[rnd(gs.length)];
+    const k = ["idle", "blink", "blink"][rnd(3)]; g.classList.remove(k); void g.offsetWidth; g.classList.add(k);
+    setTimeout(() => g.classList.remove(k), 800);
+  }, 900);
 
   function play() {
     roundId++; stars = 0; drawStars(); spawned = 0; sinceSwitch = 0; rocksInRow = 0;

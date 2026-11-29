@@ -6,7 +6,8 @@ A tap-and-chomp game for Ariel. Hungry alligators wait at the bottom of the scre
 - **Eat the food:** the alligator opens wide, chomps, hearts pop out, and the voice says the food's name (when Ariel Learns has a clip for it) plus "Yum!" or a cheer. A star flies to the top.
 - **Rocks:** tap the alligator under a rock and the alligator bites the rock: crunch, a head shake and "Try again!" (no star lost). Let the rock float by and she gets a happy ding and sometimes a cheer.
 - **Missed food** just floats away. No penalty.
-- **5 stars wins:** fanfare, confetti and a dancing alligator. Tap to play again.
+- **Mash away (like the marble-grabbing hippo game):** a steady stream of food floats by, every tap lunges instantly with a big comic "CHOMP!", taps during a lunge are saved so mashing always chomps, and quick catches build a combo ("x3!") with rising sounds. A 😋 counter counts every bite.
+- **Full tummy wins:** a star for every 3 foods, 5 stars (15 foods) wins with fanfare, confetti and a dancing alligator. Tap to play again.
 - **Grows with her:** the first game is slow with the alligator under the food glows to show her when to tap. Each win makes the next game a bit faster, with more rocks and more lanes. Wins are saved on the device (`arielGators` in localStorage).
 - 🏠 goes back to the start screen. On the R1 the side button starts the game, and with one lane it also chomps.
 

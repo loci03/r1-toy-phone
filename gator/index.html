@@ -24,7 +24,7 @@
   /* ---------- the alligator (original drawing) ---------- */
   .gator { position: absolute; display: flex; align-items: center; justify-content: center; }
   .gator svg { width: 100%; height: 100%; overflow: visible; }
-  .gator .up { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
+  .gator .up { transition: transform .08s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
   .gator.chew.idle .up { animation: idleChomp .7s ease-in-out; }
   @keyframes idleChomp { 30%,70% { transform: scaleY(.55); } }
   .gator svg { will-change: transform; }
@@ -82,8 +82,8 @@
   .lane.sep { border-left: 3px dashed #ffffff90; }
   .lane:active { background: #ffffff22; }
   .item { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 3; pointer-events: none; }
-  .gator .head, .gator .front { transition: transform .17s cubic-bezier(.2,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 60%; }
-  .gator .torso { transition: transform .17s cubic-bezier(.2,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+  .gator .head, .gator .front { transition: transform .09s ease-out; transform-box: fill-box; transform-origin: 50% 60%; }
+  .gator .torso { transition: transform .09s ease-out; transform-box: fill-box; transform-origin: 50% 100%; }
   .gator.stretch .head { transform: translateY(var(--reach)) scale(1.18); }
   .gator.stretch .front { transform: translateY(calc(var(--reach) * .55)); }
   .gator.stretch .torso { transform: scaleY(var(--torso)) scaleX(.82); }
@@ -106,6 +106,17 @@
   #river::after { top: 38px; animation-direction: reverse; }
   @keyframes flow { to { transform: translateX(34px); } }
   .item { left: 0; will-change: transform; }
+  #count { position: absolute; left: 42px; top: 5px; font-size: 16px; font-weight: 900; color: #1d4f66; }
+  #count.bump { animation: bump .25s ease-out; }
+  @keyframes bump { 50% { transform: scale(1.35); } }
+  .word { position: absolute; width: 120px; text-align: center; font-weight: 900; font-size: 26px; color: #ffe14d; pointer-events: none; z-index: 22;
+          text-shadow: 0 3px 0 #2b2b2b, 3px 0 0 #2b2b2b, -3px 0 0 #2b2b2b, 0 -3px 0 #2b2b2b, 2px 2px 0 #2b2b2b, -2px 2px 0 #2b2b2b, 2px -2px 0 #2b2b2b, -2px -2px 0 #2b2b2b;
+          animation: wordPop .7s cubic-bezier(.2,1.6,.4,1) forwards; letter-spacing: 1px; }
+  .word.c1 { color: #7ee08b; } .word.c2 { color: #ff8fcf; } .word.c3 { color: #7fd0f2; }
+  .word.small { font-size: 17px; color: #fff; }
+  .word.ouch { color: #ff6b6b; font-size: 24px; }
+  .word.combo { font-size: 20px; color: #ff9a2e; width: 60px; }
+  @keyframes wordPop { 0% { transform: scale(.2) rotate(var(--r)); opacity: 1; } 25% { transform: scale(1.25) rotate(var(--r)); } 45% { transform: scale(1) rotate(var(--r)); opacity: 1; } 100% { transform: translateY(-26px) scale(1) rotate(var(--r)); opacity: 0; } }
   .item.caught { transition: transform .08s; z-index: 7; }
   .item.gulp { transition: top .22s ease-in, transform .22s ease-in; }
   .item.splash { animation: splash .5s ease-out forwards; }
@@ -147,6 +158,7 @@
 
 <div id="game" class="screen">
   <button id="home" aria-label="home">🏠</button>
+  <div id="count">😋 0</div>
   <div id="stars"></div>
   <div id="field"></div>
 </div>
@@ -161,7 +173,7 @@
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // auto-update: the R1 can keep an old copy of this page, so ask for the newest version number and reload if it changed
-  const VERSION = "5";
+  const VERSION = "6";
   try {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
       if (j && j.v && j.v !== VERSION && new URLSearchParams(location.search).get("v") !== j.v) location.replace(location.pathname + "?v=" + j.v);
@@ -265,6 +277,7 @@
     snap:    () => { tone(900, 0, .05, "square", .12, .4); tone(140, .02, .12, "sine", .25, .5); },
     star:    () => { tone(1320, 0, .12, "sine", .15); tone(1760, .08, .25, "sine", .15); },
     clack:   () => { const c = ctx(); if (!c) return; try { const n = c.sampleRate * .09, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = .55; src.connect(g).connect(c.destination); src.start(); } catch (e) {} tone(150, 0, .09, "square", .2, .4); tone(1100, 0, .03, "square", .1, .5); },
+    gobble:  (k) => { const b = 520 * Math.pow(1.06, Math.min(k, 12)); tone(b, 0, .09, "triangle", .2, 1.5); tone(b * 1.5, .06, .12, "triangle", .16, 1.3); },
     gulp:    () => { tone(300, 0, .5, "sine", .2, .35); },
     stretch: () => { tone(220, 0, .2, "triangle", .14, 3.2); tone(330, .02, .18, "sine", .08, 2.6); },
     ding:    () => { tone(1320, 0, .15, "sine", .12); tone(1760, .1, .3, "sine", .12); },
@@ -345,16 +358,19 @@
     <circle cx="30" cy="12" r="1.8" fill="#6d6d6d"/><circle cx="12" cy="24" r="1.5" fill="#6d6d6d"/></svg>`;
   const FIELD_H = 248, RIVER_Y = 62, ITEM = 42; // the food floats along a river across the top part of the screen
 
-  let stars = 0, lanes = [], items = [], roundId = 0, running = false, spawned = 0, sinceSwitch = 0, lastT = 0, nextSpawn = 0, rocksInRow = 0, foodIdx = 0, foodOrder = [];
+  let stars = 0, eaten = 0, combo = 0, lastCatch = 0, lanes = [], items = [], roundId = 0, running = false, spawned = 0, sinceSwitch = 0, lastT = 0, nextSpawn = 0, rocksInRow = 0, foodIdx = 0, foodOrder = [], waveDir = 1, switching = false;
+  const PER_STAR = 3; // a star for every 3 foods; 5 stars (a full tummy) wins
   function drawStars() { $("stars").innerHTML = Array.from({ length: GOAL }, (_, i) => `<i class="${i < stars ? "got" : ""}">⭐</i>`).join(""); }
+  function drawCount(bump) { const c = $("count"); c.textContent = "😋 " + eaten; if (bump) replay(c, "bump"); }
   const level = () => save.parties || 0;
-  // grows with her: slow at first; faster, more rocks and more gators after each win
+  // like the marble game: a steady stream of food to grab, so mashing the gators is fun. Faster after each win.
   const P = () => [
-    { cross: 6000, gap: 900, rocks: .25, laneSets: [1, 2, 1, 2, 3] },
-    { cross: 4800, gap: 700, rocks: .3, laneSets: [1, 2, 3, 2, 3] },
-    { cross: 4000, gap: 500, rocks: .33, laneSets: [1, 3, 2, 3, 1, 2] },
-    { cross: 3300, gap: 400, rocks: .36, laneSets: [1, 3, 2, 3, 1, 3] }
+    { cross: 5200, gap: 950, rocks: .14, laneSets: [1, 2, 3] },
+    { cross: 4500, gap: 820, rocks: .17, laneSets: [1, 2, 3, 3] },
+    { cross: 3900, gap: 700, rocks: .2, laneSets: [1, 2, 3, 3] },
+    { cross: 3300, gap: 600, rocks: .24, laneSets: [1, 2, 3, 3] }
   ][Math.min(3, level())];
+  const WAVE = 10; // foods per wave, then the gators change
 
   function buildLanes(n, first) {
     const field = $("field");
@@ -366,12 +382,12 @@
       if (i) lane.classList.add("sep");
       const top = FIELD_H - h - 2;
       const g = document.createElement("div"); g.className = "gator chew drop";
-      // how far the head has to stretch (in drawing units) so the open mouth reaches the river
+      // how far the body has to stretch (in drawing units) so the open mouth reaches the river
       const reach = (top + 30 * sc - RIVER_Y) / sc;
-      g.style.cssText = `left:${(lw - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;--d:-${(Math.random() * 2.6).toFixed(2)}s;animation-delay:${i * .08}s;--reach:${-reach}px;--torso:${(60 + reach) / 60}`;
+      g.style.cssText = `left:${(lw - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;animation-delay:${i * .08}s;--reach:${-reach}px;--torso:${(60 + reach) / 60}`;
       g.innerHTML = gatorSVG(cols[i].c, rnd(4));
       lane.appendChild(g); field.appendChild(lane);
-      const L = { i, el: lane, g, x: i * lw + lw / 2, tol: n === 1 ? 58 : lw / 2, busy: false };
+      const L = { i, el: lane, g, x: i * lw + lw / 2, tol: n === 1 ? 62 : lw / 2 + 6, busy: false, queued: false, dizzy: false };
       lane.addEventListener("pointerdown", (e) => { e.preventDefault(); chomp(L); });
       return L;
     });
@@ -384,87 +400,115 @@
   }
   function spawn() {
     const p = P();
-    const rock = spawned > 0 && Math.random() < p.rocks && rocksInRow < 2;
+    const rock = spawned > 1 && Math.random() < p.rocks && rocksInRow < 1;
     rocksInRow = rock ? rocksInRow + 1 : 0;
-    const dir = Math.random() < .5 ? 1 : -1; // left to right, or right to left
+    const dir = waveDir; // a whole wave floats the same way: left to right, or right to left
     const el = document.createElement("div"); el.className = "item" + (rock ? " rock" : "");
     el.style.cssText = `width:${ITEM}px;height:${ITEM}px;font-size:${ITEM * .82}px;top:${RIVER_Y - ITEM / 2}px`;
     let f = null; if (rock) el.innerHTML = ROCK; else { f = pickFood(); el.textContent = f[0]; }
     $("field").appendChild(el);
-    const dur = p.cross * (lanes.length === 1 ? .8 : 1); // one gator: a bit faster, a speed test
-    const it = { el, rock, food: f, dir, x: dir > 0 ? -ITEM / 2 : 240 + ITEM / 2, v: (240 + ITEM) / dur, done: false, t0: 0 };
+    const dur = p.cross * (lanes.length === 1 ? .85 : 1);
+    const it = { el, rock, food: f, dir, x: dir > 0 ? -ITEM / 2 : 240 + ITEM / 2, v: (240 + ITEM) / dur, done: false, ph: Math.random() * 6 };
     el.style.transform = `translate3d(${it.x - ITEM / 2}px,0,0)`;
     items.push(it); spawned++; sinceSwitch++;
   }
-  const laneOf = (it) => lanes.find(L => Math.abs(it.x - L.x) <= L.tol);
+  // the food closest to this gator's mouth, if it's in reach
+  const nearest = (L) => { let best = null, bd = 1e9; for (const i of items) { if (i.done) continue; const d = Math.abs(i.x - L.x); if (d <= L.tol && d < bd) { bd = d; best = i; } } return best; };
 
+  let hintLane = null;
   function tick(t) {
     if (!running) return;
     const dt = Math.min(60, t - (lastT || t)); lastT = t;
     for (const it of items.slice()) {
       if (it.done) continue;
       it.x += it.dir * it.v * dt;
-      it.el.style.transform = `translate3d(${(it.x - ITEM / 2).toFixed(1)}px,${(Math.sin(t / 380) * 3).toFixed(1)}px,0) rotate(${(Math.sin(t / 260) * 10).toFixed(1)}deg)`;
-      if (level() === 0) { // first game: the gator under the food glows to show when to tap
-        const L = it.rock ? null : laneOf(it);
-        if (L !== hintLane) { lanes.forEach(o => { o.g.classList.toggle("hint", o === L); o.el.classList.toggle("glow", o === L); }); hintLane = L; }
-      }
+      it.el.style.transform = `translate3d(${(it.x - ITEM / 2).toFixed(1)}px,${(Math.sin(t / 380 + it.ph) * 3).toFixed(1)}px,0) rotate(${(Math.sin(t / 260 + it.ph) * 10).toFixed(1)}deg)`;
       if ((it.dir > 0 && it.x > 240 + ITEM / 2) || (it.dir < 0 && it.x < -ITEM / 2)) passBy(it);
     }
-    if (t >= nextSpawn && !items.some(i => !i.done)) {
-      if (sinceSwitch >= 4) { // change the number of gators now and then
-        sinceSwitch = 0; const sets = P().laneSets; let n; do { n = sets[rnd(sets.length)]; } while (n === lanes.length);
-        buildLanes(n); nextSpawn = t + 1000;
-      } else { spawn(); nextSpawn = t + P().gap + rnd(500); }
+    if (level() === 0 && eaten < 6) { // very first game: the gator with food over it glows, to show her how
+      const L = lanes.find(L => { const n = nearest(L); return n && !n.rock && Math.abs(n.x - L.x) < 30; }) || null;
+      if (L !== hintLane) { lanes.forEach(o => { o.g.classList.toggle("hint", o === L); o.el.classList.toggle("glow", o === L); }); hintLane = L; }
+    } else if (hintLane) { lanes.forEach(o => { o.g.classList.remove("hint"); o.el.classList.remove("glow"); }); hintLane = null; }
+    if (switching) {
+      if (!items.some(i => !i.done)) { // river is empty: new gators, the food flows the other way
+        switching = false; sinceSwitch = 0; waveDir = -waveDir;
+        const sets = P().laneSets; let n; do { n = sets[rnd(sets.length)]; } while (n === lanes.length);
+        buildLanes(n); nextSpawn = t + 900;
+      }
+    } else if (t >= nextSpawn) {
+      if (sinceSwitch >= WAVE) switching = true;
+      else { spawn(); nextSpawn = t + P().gap * (.75 + Math.random() * .6); }
     }
     requestAnimationFrame(tick);
   }
 
-  let hintLane = null;
-  function finish(it) { it.done = true; items = items.filter(i => i !== it); hintLane = null; lanes.forEach(o => { o.g.classList.remove("hint"); o.el.classList.remove("glow"); }); }
+  function finish(it) { it.done = true; items = items.filter(i => i !== it); }
 
-  // floated away: food just drifts off; a rock that nobody ate gets a happy ding
+  // floated away: food just drifts off; a rock nobody ate gets a little ding
   function passBy(it) {
     finish(it); it.el.remove();
-    if (it.rock) { S.ding(); if (Math.random() < .5) say(praise()); }
-    nextSpawn = performance.now() + P().gap;
+    if (it.rock) S.ding();
   }
 
+  // the big comic "CHOMP!" word
+  function word(text, x, y, cls) {
+    const w = document.createElement("div"); w.className = "word " + (cls || "");
+    w.textContent = text; w.style.left = (Math.max(cls && cls.includes("combo") ? 30 : 60, Math.min(cls && cls.includes("combo") ? 210 : 180, x)) - (cls && cls.includes("combo") ? 30 : 60)) + "px"; w.style.top = (y - 14) + "px";
+    w.style.setProperty("--r", (Math.random() * 24 - 12).toFixed(0) + "deg");
+    fx.appendChild(w); setTimeout(() => w.remove(), 700);
+  }
+
+  // every tap lunges right away; taps during a lunge are saved up so mashing always chomps
   async function chomp(L) {
-    if (!running || L.busy) return;
+    if (!running) return;
+    if (L.busy) { if (!L.dizzy) L.queued = true; return; }
     ctx(); const id = roundId, g = L.g;
-    const it = items.find(i => !i.done && laneOf(i) === L);
     L.busy = true; g.classList.remove("chew", "hint", "munch", "gulp", "nope", "idle");
     g.classList.add("stretch", "wide"); S.stretch();
-    if (it) finish(it);
-    if (!it) { // nothing there: lunge anyway, SNAP at the air and spring back
-      await wait(230); S.clack(); g.classList.remove("wide"); await wait(140);
-      g.classList.add("wide"); await wait(90); S.clack(); g.classList.remove("wide"); await wait(110);
-      g.classList.remove("stretch"); await wait(170);
-      g.classList.add("chew"); L.busy = false; return;
+    try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    const mouthY = 34 + RIVER_Y;
+    await wait(95); if (id !== roundId) return;
+    const it = nearest(L); // whatever is closest when the mouth gets there
+    if (it) { finish(it); it.el.classList.add("caught"); it.el.style.transform = `translate3d(${L.x - ITEM / 2}px,0,0) scale(.55)`; }
+    await wait(it ? 45 : 20);
+    S.clack(); g.classList.remove("wide");
+    if (!it) { // nothing there: snap at the air
+      word("chomp!", L.x, mouthY - 6, "small"); combo = 0;
+      await wait(70); g.classList.remove("stretch"); await wait(110);
+      return done(L, g, id);
     }
-    await wait(150);
-    // caught it! SNAP, the jaws close on it and the body springs back
-    it.el.classList.add("caught"); it.el.style.transform = `translate3d(${L.x - ITEM / 2}px,0,0) scale(.6)`;
-    await wait(60); S.clack(); g.classList.remove("wide"); await wait(70); it.el.remove();
-    g.classList.remove("stretch"); await wait(170); if (id !== roundId) return;
+    it.el.remove();
+    await wait(50); g.classList.remove("stretch");
     const mx = L.x, my = 34 + FIELD_H - 70;
-    if (it.rock) { // ouch! a rock
-      replay(g, "nope"); S.crack(); burst(mx, my, ["💥", "😖", "🪨"], 6);
-      say("voice/retry" + rnd(3));
-      await wait(500); if (id !== roundId) return;
-      g.classList.remove("nope"); g.classList.add("chew"); L.busy = false;
-      return;
+    if (it.rock) { // ouch! a rock: a dizzy moment, nothing lost
+      word("OUCH!", L.x, mouthY, "ouch"); combo = 0; L.dizzy = true; L.queued = false;
+      replay(g, "nope"); S.crack(); burst(mx, my, ["💥", "😵", "🪨"], 5);
+      if (!current) say("voice/retry" + rnd(3));
+      await wait(650); L.dizzy = false;
+      return done(L, g, id);
     }
-    const f = it.food;
-    replay(g, "munch"); S.chomp(); burst(mx, my - 40, [f[0], "✨", f[0], "💖"], 6);
-    say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
-    flyStar(mx, my).then(() => { if (stars >= GOAL && id === roundId) { running = false; setTimeout(() => { if (id === roundId) party(); }, 1200); } });
-    await wait(560); if (id !== roundId) return;
-    // she can tap again right away; the swallow plays on unless she does
-    g.classList.remove("munch"); g.classList.add("chew", "gulp"); L.busy = false; S.gulp();
-    await wait(700); if (id !== roundId || !g.classList.contains("gulp")) return;
-    S.burp(); g.classList.remove("gulp");
+    // yum!
+    const now = performance.now(); combo = now - lastCatch < 2200 ? combo + 1 : 1; lastCatch = now;
+    word("CHOMP!", L.x, mouthY, "big c" + (combo % 4));
+    if (combo >= 3) setTimeout(() => word("x" + combo + "!", L.x + 26, mouthY + 30, "combo"), 120);
+    S.gobble(combo); eaten++; drawCount(true);
+    replay(g, "munch"); burst(mx, my - 40, [it.food[0], "✨", "💖"], 5);
+    if (eaten % PER_STAR === 0) {
+      flyStar(mx, my).then(() => {
+        if (id !== roundId) return;
+        if (stars >= GOAL) { running = false; setTimeout(() => { if (id === roundId) party(); }, 900); }
+        else say(...(it.food[1] && Math.random() < .5 ? ["voice/" + it.food[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
+      });
+    } else if (!current && Math.random() < .25) say("voice/yum");
+    await wait(110);
+    return done(L, g, id);
+  }
+  function done(L, g, id) {
+    if (id !== roundId) return;
+    L.busy = false;
+    if (L.queued) { L.queued = false; return chomp(L); }
+    g.classList.add("chew");
+    if (g.classList.contains("munch")) setTimeout(() => { if (!L.busy) { g.classList.remove("munch"); replay(g, "gulp"); } }, 350);
   }
 
   function flyStar(x, y) {
@@ -485,7 +529,7 @@
   }, 900);
 
   function play() {
-    roundId++; stars = 0; drawStars(); spawned = 0; sinceSwitch = 0; rocksInRow = 0;
+    roundId++; stars = 0; eaten = 0; combo = 0; drawStars(); drawCount(); spawned = 0; sinceSwitch = 0; rocksInRow = 0; switching = false; waveDir = Math.random() < .5 ? 1 : -1;
     buildLanes(1, true); running = true; lastT = 0; nextSpawn = performance.now() + 1200;
     requestAnimationFrame(tick);
   }

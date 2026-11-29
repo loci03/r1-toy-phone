@@ -211,9 +211,7 @@
     { name: "truck", k: "truck", e: "🚚", sfx: "bighorn" }, { name: "fire truck", k: "firetruck", e: "🚒", sfx: "siren" }, { name: "rocket", k: "rocket", e: "🚀", sfx: "zoom" },
     { name: "kite", k: "kite", e: "🪁" }, { name: "guitar", k: "guitar", e: "🎸", sfx: "strum" }, { name: "drum", k: "drum", e: "🥁", sfx: "drum" },
     { name: "crayon", k: "crayon", e: "🖍️" }, { name: "scissors", k: "scissors", e: "✂️", sfx: "snip" }, { name: "glasses", k: "glasses", e: "👓" },
-    { name: "backpack", k: "backpack", e: "🎒" }, { name: "pizza", k: "pizza", e: "🍕" }, { name: "apple", k: "apple", e: "🍎", sfx: "crunch" },
-    { name: "banana", k: "banana", e: "🍌" }, { name: "cookie", k: "cookie", e: "🍪", sfx: "crunch" }, { name: "ice cream", k: "icecream", e: "🍦" },
-    { name: "cake", k: "cake", e: "🎂" }, { name: "crown", k: "crown", e: "👑" }, { name: "sun", k: "sun", e: "☀️" },
+    { name: "backpack", k: "backpack", e: "🎒" }, { name: "crown", k: "crown", e: "👑" }, { name: "sun", k: "sun", e: "☀️" },
     { name: "moon", k: "moon", e: "🌙" }, { name: "star", k: "star", e: "⭐", sfx: "twinkle" }
   ];
   // ABCs: letter, its word and picture ("A is for apple"); voice clip audio/voice/l_<k>.mp3 says "A! A is for apple!"
@@ -260,7 +258,7 @@
     const w = save.parties[m] || 0, lv = w >= 8 ? 3 : w >= 5 ? 2 : w >= 2 ? 1 : 0;
     return m === "numbers" ? lv : Math.min(lv, 2);
   };
-  const goal = () => mode === "colors" ? 5 : [3, 4, 5, 5][level(mode)];
+  const goal = () => 5;
   // dice-style spots (percent of the card) for 1-5 things
   const SPOTS = { 1: [[50, 50]], 2: [[29, 50], [71, 50]], 3: [[27, 31], [73, 31], [50, 71]],
                   4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[24, 25], [76, 25], [50, 50], [24, 75], [76, 75]] };

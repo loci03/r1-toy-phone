@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=240, height=282, initial-scale=1, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>Hungry Gators</title>
 <link rel="icon" href="icon.png">
 <style>
@@ -73,10 +75,24 @@
   .lane.sep { border-left: 3px dashed #ffffff90; }
   .lane:active { background: #ffffff22; }
   .item { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 3; pointer-events: none; }
-  .gator .head { transition: transform .17s cubic-bezier(.2,1.4,.5,1); }
-  .gator .neck { transition: transform .17s cubic-bezier(.2,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
-  .gator.stretch .head { transform: translateY(var(--reach)); }
-  .gator.stretch .neck { transform: scaleY(var(--neck)); }
+  .gator .head, .gator .front { transition: transform .17s cubic-bezier(.2,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 60%; }
+  .gator .torso { transition: transform .17s cubic-bezier(.2,1.4,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+  .gator.stretch .head { transform: translateY(var(--reach)) scale(1.18); }
+  .gator.stretch .front { transform: translateY(calc(var(--reach) * .55)); }
+  .gator.stretch .torso { transform: scaleY(var(--torso)) scaleX(.82); }
+  .gator .happy { opacity: 0; }
+  .gator.munch .happy { opacity: 1; }
+  .gator.munch .lid { animation: none; transform: scaleY(1); }
+  .gator .cheek { transform-box: fill-box; transform-origin: 50% 50%; }
+  .gator.munch .cheek { animation: puff .26s ease-in-out 4; }
+  @keyframes puff { 50% { transform: scale(1.9); opacity: .9; } }
+  .gator .lump { opacity: 0; }
+  .gator.gulp .lump { animation: lump .75s ease-in forwards; }
+  @keyframes lump { 0% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(30px) scale(1.2); } 100% { opacity: 0; transform: translateY(34px) scale(1.4); } }
+  .gator .belly { transform-box: fill-box; transform-origin: 50% 50%; }
+  .gator.gulp .belly { animation: tummy .5s .5s ease-out; }
+  @keyframes tummy { 40% { transform: scale(1.22, 1.08); } 70% { transform: scale(.95, 1); } }
+  .gator.gulp svg { animation: happyHop .9s .55s ease; }
   .gator.stretch { z-index: 6; }
   #river { position: absolute; left: 0; right: 0; height: 54px; background: linear-gradient(#ffffff00, #ffffff55 30%, #ffffff55 70%, #ffffff00); }
   #river::before, #river::after { content: ""; position: absolute; left: -40px; right: -40px; height: 2px; top: 14px; background: repeating-linear-gradient(90deg, #ffffffaa 0 14px, transparent 14px 34px); animation: flow 2.5s linear infinite; }
@@ -136,6 +152,13 @@
   const rnd = (n) => Math.floor(Math.random() * n);
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // auto-update: the R1 can keep an old copy of this page, so ask for the newest version number and reload if it changed
+  const VERSION = "4";
+  try {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+      if (j && j.v && j.v !== VERSION && new URLSearchParams(location.search).get("v") !== j.v) location.replace(location.pathname + "?v=" + j.v);
+    }).catch(() => {});
+  } catch (e) {}
   const GOAL = 5; // every game needs 5 right answers
 
   const COLORS = [
@@ -160,8 +183,8 @@
     const snout = "M23 58 Q20 26 28 13 Q40 0 52 13 Q60 26 57 58 Z";
     const lowTeeth = [22, 32, 42, 50].map(y => { const lx = 27.5 + (56 - y) * .09, rx = 80 - lx; return `<path d="M${lx} ${y} l5 2.5 l-5 2.5Z M${rx} ${y} l-5 2.5 l5 2.5Z" fill="#fff" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/>`; }).join("");
     const sideTeeth = [26, 36, 46].map(y => `<path d="M23 ${y} l-4.5 2.5 l4.5 2.5Z M57 ${y} l4.5 2.5 l-4.5 2.5Z" fill="#fff" stroke="${dark}" stroke-width="1.1" stroke-linejoin="round"/>`).join("");
-    const scutes = [[33, 82], [40, 80], [47, 82], [33, 92], [40, 91], [47, 92], [34, 102], [40, 102], [46, 102], [37, 112], [43, 112]]
-      .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="3.6" fill="${light}" stroke="${spot}" stroke-width="1"/>`).join("");
+    const scutes = [[37, 64], [43, 64], [37, 73], [43, 73], [33, 82], [40, 80], [47, 82], [33, 92], [40, 91], [47, 92], [34, 102], [40, 102], [46, 102], [37, 112], [43, 112]]
+      .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="3.6" fill="${light}" stroke="${spot}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("");
     const leg = (x, y, r) => `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="9" ry="5.5" fill="${color}" ${st}/>` +
       [-4, 0, 4].map(d => `<circle cx="${x + (x < 40 ? -8 : 8)}" cy="${y + d}" r="2.4" fill="${color}" stroke="${dark}" stroke-width="1.4"/>`).join("") + `</g>`;
     const accs = ["",
@@ -173,11 +196,15 @@
       <ellipse cx="40" cy="100" rx="34" ry="40" fill="#ffffff40"/>
       <g class="tail"><path d="M33 110 Q30 126 38 137 Q42 141 45 136 Q50 124 47 110 Z" fill="${color}" ${st}/>
         <circle cx="40" cy="119" r="2.6" fill="${light}"/><circle cx="41" cy="128" r="2" fill="${light}"/></g>
-      <g class="legs">${leg(18, 80, -25)}${leg(62, 80, 25)}${leg(19, 108, 25)}${leg(61, 108, -25)}</g>
-      <ellipse cx="40" cy="95" rx="21" ry="25" fill="${color}" ${st}/>
-      ${scutes}
-      <rect class="neck" x="27" y="60" width="26" height="18" fill="${color}" stroke="${dark}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
-      <rect class="neck" x="37" y="60" width="6" height="18" rx="3" fill="${light}"/>
+      <g class="legs">${leg(19, 108, 25)}${leg(61, 108, -25)}</g>
+      <g class="front"><g class="legs">${leg(18, 80, -25)}${leg(62, 80, 25)}</g></g>
+      <g class="torso">
+        <rect x="27" y="60" width="26" height="30" fill="${color}" stroke="${dark}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+        <ellipse class="belly" cx="40" cy="95" rx="21" ry="25" fill="${color}" stroke="${dark}" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+        <rect x="27.1" y="61" width="25.8" height="30" fill="${color}"/>
+        ${scutes}
+        <ellipse class="lump" cx="40" cy="70" rx="13" ry="8" fill="${light}" stroke="${spot}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      </g>
       <g class="head">
       <g class="low">
         <path d="${snout}" fill="${color}" ${st}/>
@@ -194,7 +221,7 @@
       </g>
       <ellipse cx="40" cy="63" rx="20" ry="14" fill="${color}" ${st}/>
       <path d="M23 58 Q40 52 57 58" fill="${color}"/>
-      <ellipse cx="24" cy="68" rx="4.5" ry="2.6" fill="#ff8fa8" opacity=".6"/><ellipse cx="56" cy="68" rx="4.5" ry="2.6" fill="#ff8fa8" opacity=".6"/>
+      <ellipse class="cheek" cx="24" cy="68" rx="4.5" ry="2.6" fill="#ff8fa8" opacity=".6"/><ellipse class="cheek" cx="56" cy="68" rx="4.5" ry="2.6" fill="#ff8fa8" opacity=".6"/>
       ${accs[acc] || ""}
       <g class="eyes">
         <circle cx="28" cy="55" r="10.5" fill="${color}" ${st}/><circle cx="52" cy="55" r="10.5" fill="${color}" ${st}/>
@@ -202,6 +229,7 @@
         <g class="pupil"><circle cx="29" cy="51" r="4.4" fill="${dark}"/><circle cx="51" cy="51" r="4.4" fill="${dark}"/>
           <circle cx="30.6" cy="49.4" r="1.6" fill="#fff"/><circle cx="52.6" cy="49.4" r="1.6" fill="#fff"/></g>
         <circle class="lid" cx="28" cy="54" r="8.6" fill="${color}"/><circle class="lid" cx="52" cy="54" r="8.6" fill="${color}"/>
+        <path class="happy" d="M22 56 Q28 48 34 56 M46 56 Q52 48 58 56" fill="none" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>
       </g>
       </g>
     </svg>`;
@@ -228,6 +256,7 @@
     wrong:   () => { tone(300, 0, .18, "square", .07, .8); tone(220, .18, .28, "square", .07, .7); },
     snap:    () => { tone(900, 0, .05, "square", .12, .4); tone(140, .02, .12, "sine", .25, .5); },
     star:    () => { tone(1320, 0, .12, "sine", .15); tone(1760, .08, .25, "sine", .15); },
+    gulp:    () => { tone(300, 0, .5, "sine", .2, .35); },
     stretch: () => { tone(220, 0, .2, "triangle", .14, 3.2); tone(330, .02, .18, "sine", .08, 2.6); },
     ding:    () => { tone(1320, 0, .15, "sine", .12); tone(1760, .1, .3, "sine", .12); },
     plop:    () => { tone(500, 0, .15, "sine", .15, .4); tone(900, .08, .2, "sine", .06, 1.6); },
@@ -330,7 +359,7 @@
       const g = document.createElement("div"); g.className = "gator chew drop";
       // how far the head has to stretch (in drawing units) so the open mouth reaches the river
       const reach = (top + 30 * sc - RIVER_Y) / sc;
-      g.style.cssText = `left:${(lw - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;--d:-${(Math.random() * 2.6).toFixed(2)}s;animation-delay:${i * .08}s;--reach:${-reach}px;--neck:${(18 + reach) / 18}`;
+      g.style.cssText = `left:${(lw - w) / 2}px;top:${top}px;width:${w}px;height:${h}px;--d:-${(Math.random() * 2.6).toFixed(2)}s;animation-delay:${i * .08}s;--reach:${-reach}px;--torso:${(60 + reach) / 60}`;
       g.innerHTML = gatorSVG(cols[i].c, rnd(4));
       lane.appendChild(g); field.appendChild(lane);
       const L = { i, el: lane, g, x: i * lw + lw / 2, tol: Math.min(lw / 2, 46), busy: false };
@@ -412,14 +441,17 @@
       say("voice/retry" + rnd(3));
       await wait(700); if (id !== roundId) return;
     } else {
-      replay(g, "munch"); S.chomp(); burst(mx, my, ["💖", "✨", "⭐", "😋"], 9);
-      const f = it.food; say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
-      await wait(500); if (id !== roundId) return;
+      const f = it.food;
+      replay(g, "munch"); S.chomp(); burst(mx, my - 40, [f[0], "✨", f[0], "💖"], 8);
+      say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
+      await wait(1050); if (id !== roundId) return;
+      g.classList.remove("munch"); replay(g, "gulp"); S.gulp(); await wait(650); S.burp(); burst(mx, my, ["💖", "⭐", "😋"], 7);
+      await wait(250); if (id !== roundId) return;
       await flyStar(mx, my); if (id !== roundId) return;
       if (stars >= GOAL) { running = false; await wait(700); if (id === roundId) party(); return; }
       await wait(300);
     }
-    g.classList.remove("munch", "nope"); g.classList.add("chew"); L.busy = false;
+    g.classList.remove("munch", "nope", "gulp"); g.classList.add("chew"); L.busy = false;
     nextSpawn = Math.max(nextSpawn, performance.now() + P().gap);
   }
 

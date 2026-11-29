@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=240, height=282, initial-scale=1, user-scalable=no">
+<title>Hungry Gators</title>
+<link rel="icon" href="icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  html, body { width: 240px; height: 282px; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2b2b2b; overscroll-behavior: none; touch-action: manipulation;
+               background: linear-gradient(#bdeeff, #7fd0f2); }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+
+  /* water ripples in the background */
+  #pond { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .wave { position: absolute; width: 60px; height: 10px; border-radius: 50%; border: 2px solid #ffffff80; border-top-color: transparent; animation: drift linear infinite; }
+  @keyframes drift { from { transform: translateX(-80px); } to { transform: translateX(320px); } }
+  .pad { position: absolute; width: 30px; height: 22px; border-radius: 50%; background: #5cc96a; opacity: .55; }
+  .pad::after { content: ""; position: absolute; left: 13px; top: 0; width: 4px; height: 11px; background: #7fd0f2; transform: rotate(-20deg); }
+
+  /* ---------- the alligator (original drawing) ---------- */
+  .gator { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .gator svg { width: 100%; height: 100%; overflow: visible; }
+  .gator .up { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 14% 92%; }
+  .gator .low { transition: transform .16s ease-out; transform-box: fill-box; transform-origin: 8% 30%; }
+  .gator.chew .up { animation: chompUp 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .gator.chew .low { animation: chompLow 2.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  @keyframes chompUp { 0%,40%,100% { transform: none; } 55%,80% { transform: rotate(-16deg); } }
+  @keyframes chompLow { 0%,40%,100% { transform: none; } 55%,80% { transform: rotate(3deg); } }
+  .gator.wide .up { animation: none; transform: rotate(-30deg); }
+  .gator.wide .low { animation: none; transform: rotate(5deg); }
+  .gator.munch .up { animation: munchUp .26s ease-in-out 4; }
+  .gator.munch .low { animation: munchLow .26s ease-in-out 4; }
+  @keyframes munchUp { 50% { transform: rotate(-18deg); } }
+  @keyframes munchLow { 50% { transform: rotate(3deg); } }
+  .gator.munch svg { animation: happyHop 1.1s ease; }
+  @keyframes happyHop { 0%,100% { transform: none; } 25% { transform: translateY(-10px) scale(1.08, .94); } 50% { transform: translateY(0) scale(1.1, .9); } 75% { transform: translateY(-5px) rotate(4deg); } }
+  .gator.nope svg { animation: shake .5s; }
+  @keyframes shake { 0%,100% { transform: none; } 20% { transform: rotate(-10deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-7deg); } 80% { transform: rotate(5deg); } }
+  .gator.done { opacity: .35; filter: grayscale(.7); transition: opacity .4s, filter .4s; }
+  .gator.hint svg { animation: hintGlow 1s ease-in-out infinite; }
+  @keyframes hintGlow { 0%,100% { transform: none; filter: drop-shadow(0 0 0 #fff); } 50% { transform: scale(1.1); filter: drop-shadow(0 0 8px #fff) drop-shadow(0 0 4px #ffe14d); } }
+  .gator.drop { animation: popIn .5s cubic-bezier(.3,1.7,.5,1) both; }
+  @keyframes popIn { from { transform: translateY(40px) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .eyes .lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 4s infinite; animation-delay: var(--d, 0s); }
+  @keyframes blink { 0%,92%,100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+  .gator.munch .pupil, .gator.wide .pupil { transform: translateY(2px); }
+  .pupil { transition: transform .2s; }
+
+  /* ---------- home ---------- */
+  #title { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font-size: 25px; font-weight: 900; color: #fff;
+           text-shadow: 0 2px 0 #2b2b2b, 2px 0 0 #2b2b2b, -2px 0 0 #2b2b2b, 0 -2px 0 #2b2b2b, 2px 2px 0 #2b2b2b, -2px 2px 0 #2b2b2b; letter-spacing: .5px; animation: wob 2.6s ease-in-out infinite; }
+  #hero { left: 40px; top: 46px; width: 160px; height: 112px; }
+  .mode { position: absolute; left: 14px; width: 212px; height: 50px; border-radius: 18px; border: 3px solid #2b2b2b; box-shadow: inset 0 -5px 0 #0002;
+          display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 21px; font-weight: 900; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .mode span { font-size: 26px; display: inline-block; animation: wob 2.4s ease-in-out infinite; }
+  .mode:active { transform: scale(.93); }
+  .mode.sel { outline: 4px solid #fff; outline-offset: 1px; }
+  @keyframes dropIn { from { transform: translateY(-120px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes wob { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) scale(1.06); } }
+
+  /* ---------- game ---------- */
+  #home { position: absolute; left: 3px; top: 1px; width: 36px; height: 30px; font-size: 20px; border: 0; background: none; z-index: 5; }
+  #home:active { transform: scale(.85); }
+  #stars { position: absolute; right: 4px; top: 7px; font-size: 13px; letter-spacing: 0; }
+  #stars i { font-style: normal; display: inline-block; filter: grayscale(1); opacity: .4; }
+  #stars i.got { filter: none; opacity: 1; animation: starPop .6s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes starPop { 0% { transform: scale(0) rotate(-180deg); } 100% { transform: none; } }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(3px) rotate(6deg); } }
+  #field { position: absolute; left: 0; top: 34px; width: 240px; height: 248px; overflow: hidden; }
+  .lane { position: absolute; top: 0; height: 248px; }
+  .lane.sep { border-left: 3px dashed #ffffff90; }
+  .lane:active { background: #ffffff22; }
+  .item { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 3; pointer-events: none; }
+  .item.gulp { transition: top .22s ease-in, transform .22s ease-in; }
+  .item.splash { animation: splash .5s ease-out forwards; }
+  @keyframes splash { 0% { transform: none; } 30% { transform: translateY(10px) scale(1.1, .8); } 100% { transform: translateY(30px) scale(.4); opacity: 0; } }
+  .item.sink { animation: sink .6s ease-in forwards; }
+  @keyframes sink { to { transform: translateY(40px) scale(.6); opacity: 0; } }
+  .gator { pointer-events: none; z-index: 2; }
+  #hero, #party .big { pointer-events: auto; }
+  .gator.snapit .up { animation: munchUp .3s ease-in-out 1; }
+  .hintline { position: absolute; top: 160px; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 800; color: #1d4f66; line-height: 1.35; }
+  #party .big.gator { position: relative; width: 170px; height: 120px; font-size: 0; }
+
+  #fx { position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+  .fly { position: absolute; font-size: 28px; transition: left .55s cubic-bezier(.4,-.3,.6,1), top .55s cubic-bezier(.3,0,.7,1.3), transform .55s; z-index: 21; }
+  .spark { position: absolute; font-size: 18px; animation: sparkOut .85s ease-out forwards; }
+  @keyframes sparkOut { from { transform: translate(0,0) scale(.4); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; } }
+  .conf { position: absolute; top: -30px; font-size: 22px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(330px) rotate(540deg); } }
+  .flystar { position: absolute; font-size: 22px; transition: all .7s cubic-bezier(.5,0,.5,1); }
+
+  #party { position: absolute; inset: 0; background: #e8f9ffee; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 15; }
+  #party.on { display: flex; }
+  #party .big { font-size: 88px; animation: trophy .9s cubic-bezier(.3,1.7,.5,1), bob 1.2s .9s ease-in-out infinite; }
+  #party .msg { font-size: 28px; font-weight: 900; margin-top: 4px; animation: dropIn .6s .3s both; }
+  #party .tap { font-size: 14px; margin-top: 10px; opacity: .6; }
+  @keyframes trophy { from { transform: scale(0) rotate(-360deg); } to { transform: none; } }
+</style>
+</head>
+<body>
+<div id="pond"></div>
+
+<div id="menu" class="screen on">
+  <div id="title">Hungry Gators</div>
+  <div class="gator chew" id="hero"></div>
+  <div class="hintline">🍕 tap to eat the food<br>🪨 but not the rocks!</div>
+  <div class="mode sel" id="playBtn" style="top:214px;background:#ffd93b"><span>🐊</span>Play!</div>
+</div>
+
+<div id="game" class="screen">
+  <button id="home" aria-label="home">🏠</button>
+  <div id="stars"></div>
+  <div id="field"></div>
+</div>
+
+<div id="party"><div class="big">🏆</div><div class="msg">Yummy!</div><div class="tap">tap to play more</div></div>
+<div id="fx"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const GOAL = 5; // every game needs 5 right answers
+
+  const COLORS = [
+    { k: "red", c: "#ff4d4d" }, { k: "blue", c: "#3d8bff" }, { k: "yellow", c: "#ffd93b" }, { k: "green", c: "#43c45a" },
+    { k: "purple", c: "#a066ff" }, { k: "orange", c: "#ff9a2e" }, { k: "pink", c: "#ff8fcf" }, { k: "brown", c: "#a86b3c" }
+  ];
+
+  // progress: each win makes the next game a little faster, with more rocks and more lanes
+  let save = { parties: 0 };
+  try { const j = JSON.parse(localStorage.getItem("arielGators") || "null"); if (j && typeof j.parties === "number") save = j; } catch (e) {}
+  const persist = () => { try { localStorage.setItem("arielGators", JSON.stringify(save)); } catch (e) {} };
+
+  // ---------- the alligator drawing ----------
+  function shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16), ch = (s) => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
+    return "rgb(" + ch(16) + "," + ch(8) + "," + ch(0) + ")";
+  }
+  function gatorSVG(color, num, flip) {
+    const dark = "#2b2b2b", belly = shade(color, 1.3), spot = shade(color, .8);
+    const st = `stroke="${dark}" stroke-width="2.4" stroke-linejoin="round"`;
+    const upTeeth = [46, 56, 66, 76, 86, 96].map(x => `<path d="M${x} 57 l4 7 l4 -7Z" fill="#fff" stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"/>`).join("");
+    const lowTeeth = [41, 51, 61, 71, 81, 91].map(x => `<path d="M${x} 59 l4 -7 l4 7Z" fill="#fff" stroke="${dark}" stroke-width="1.2" stroke-linejoin="round"/>`).join("");
+    const bx = flip ? 120 - 66 : 66;
+    const badge = num == null ? "" :
+      `<circle cx="${bx}" cy="70" r="12" fill="#fff" stroke="${dark}" stroke-width="2.2"/><text x="${bx}" y="75.6" text-anchor="middle" font-size="${num > 9 ? 14 : 17}" font-weight="900" font-family="system-ui,sans-serif" fill="${dark}">${num}</text>`;
+    return `<svg viewBox="0 6 120 84">
+      <ellipse cx="60" cy="84" rx="56" ry="5" fill="#ffffff70"/>
+      <g ${flip ? 'transform="translate(120 0) scale(-1 1)"' : ""}>
+        <path d="M24 58 L108 57 L104 44 L30 40 Z" fill="#9c1030" stroke="${dark}" stroke-width="2"/>
+        <path d="M40 57 Q70 48 100 56" fill="none" stroke="#ff7088" stroke-width="7" stroke-linecap="round"/>
+        <g class="low">
+          ${lowTeeth}
+          <path d="M8 60 Q8 56 16 57 L106 58 Q114 58 112 66 Q108 80 90 80 L28 80 Q8 79 8 66 Z" fill="${color}" ${st}/>
+          <path d="M30 72 Q66 78 98 70" fill="none" stroke="${belly}" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g class="up">
+          ${upTeeth}
+          <path d="M18 24 q4 -7 8 0 M8 34 q4 -7 8 0" fill="${color}" ${st}/>
+          <circle cx="42" cy="28" r="14" fill="${color}" ${st}/>
+          <circle cx="104" cy="44" r="6" fill="${color}" ${st}/>
+          <path d="M6 62 Q2 30 32 30 L100 42 Q115 45 113 53 Q111 58 102 58 L14 59 Q6 60 6 62 Z" fill="${color}" ${st}/>
+          <path d="M30 32 Q42 29 54 33 M98 42 Q104 40 109 43" fill="none" stroke="${color}" stroke-width="5"/>
+          <ellipse cx="105" cy="43" rx="2.2" ry="1.4" fill="${dark}"/>
+          <circle cx="62" cy="46" r="2.6" fill="${spot}"/><circle cx="72" cy="50" r="2" fill="${spot}"/><circle cx="82" cy="46" r="2.4" fill="${spot}"/><circle cx="20" cy="44" r="2.4" fill="${spot}"/>
+          <ellipse cx="30" cy="50" rx="6" ry="3.4" fill="#ff8fa8" opacity=".55"/>
+          <g class="eyes">
+            <ellipse cx="43" cy="26" rx="9" ry="10" fill="#fff" stroke="${dark}" stroke-width="1.6"/>
+            <g class="pupil"><circle cx="46" cy="28" r="5" fill="${dark}"/><circle cx="47.8" cy="26" r="1.7" fill="#fff"/></g>
+            <ellipse class="lid" cx="43" cy="26" rx="9.6" ry="10.6" fill="${color}"/>
+          </g>
+        </g>
+      </g>
+      ${badge}
+    </svg>`;
+  }
+
+  // ---------- sounds (Web Audio) ----------
+  let ac = null;
+  function ctx() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) {} return ac; }
+  function tone(freq, t0, dur, type = "sine", vol = .18, glide = 0) {
+    const c = ctx(); if (!c) return;
+    try {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      if (glide) o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .03);
+    } catch (e) {}
+  }
+  const S = {
+    pop:     () => tone(260, 0, .2, "sine", .25, 3),
+    whoosh:  () => { tone(300, 0, .4, "sine", .12, 3); tone(450, .05, .35, "triangle", .08, 2.5); },
+    chomp:   () => [0, .26, .52, .78].forEach(t => { tone(160, t, .1, "square", .12, .5); tone(700 + Math.random() * 500, t + .03, .05, "square", .06, .4); }),
+    right:   () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .25, "triangle", .2)),
+    wrong:   () => { tone(300, 0, .18, "square", .07, .8); tone(220, .18, .28, "square", .07, .7); },
+    snap:    () => { tone(900, 0, .05, "square", .12, .4); tone(140, .02, .12, "sine", .25, .5); },
+    star:    () => { tone(1320, 0, .12, "sine", .15); tone(1760, .08, .25, "sine", .15); },
+    ding:    () => { tone(1320, 0, .15, "sine", .12); tone(1760, .1, .3, "sine", .12); },
+    plop:    () => { tone(500, 0, .15, "sine", .15, .4); tone(900, .08, .2, "sine", .06, 1.6); },
+    crack:   () => { tone(120, 0, .2, "square", .15, .6); [0, .06, .12].forEach(t => tone(1800 + Math.random() * 800, t, .04, "square", .08, .4)); tone(600, .2, .4, "triangle", .1, .5); },
+    burp:    () => { tone(110, 0, .35, "sawtooth", .08, .7); tone(90, .05, .3, "square", .04, .8); },
+    fanfare: () => [[523,0],[523,.15],[523,.3],[659,.45],[784,.7],[659,.95],[784,1.1],[1047,1.3]].forEach(([f,t]) => { tone(f, t, .3, "triangle", .2); tone(f / 2, t, .3, "sine", .1); })
+  };
+
+  // voice: Ariel Learns' recorded clips (audio/voice), played through Web Audio
+  const clipCache = {};
+  function loadClip(name) {
+    if (!clipCache[name]) {
+      clipCache[name] = fetch("audio/" + name + ".mp3")
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(buf => new Promise((res, rej) => { const c = ctx(); if (!c) return rej(new Error("no audio")); c.decodeAudioData(buf, res, rej); }))
+        .catch(e => { delete clipCache[name]; throw e; });
+    }
+    return clipCache[name];
+  }
+  const preload = (names) => names.forEach(n => loadClip(n).catch(() => {}));
+  let current = null, playTok = 0;
+  function stopVoice() { playTok++; try { if (current) { current.onended = null; current.stop(); } } catch (e) {} current = null; }
+  function playClip(name, tok) {
+    return loadClip(name).then(buf => new Promise(res => {
+      if (tok !== playTok) return res();
+      const c = ctx(), src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination);
+      const safety = setTimeout(res, buf.duration * 1000 + 600);
+      src.onended = () => { clearTimeout(safety); if (current === src) current = null; res(); };
+      current = src; src.start(); if (window.__log) window.__log.push(name);
+    })).catch(() => wait(250));
+  }
+  async function say(...names) {
+    stopVoice(); const tok = playTok;
+    for (const n of names) { if (tok !== playTok) return; await playClip(n, tok); if (tok !== playTok) return; await wait(90); }
+  }
+  const praise = () => "voice/praise" + rnd(6);
+
+  // ---------- effects ----------
+  const fx = $("fx");
+  function burst(x, y, icons, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("div"); s.className = "spark"; s.textContent = icons[rnd(icons.length)];
+      const a = (i / n) * Math.PI * 2, d = 34 + rnd(30);
+      s.style.left = (x - 9) + "px"; s.style.top = (y - 9) + "px";
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+      fx.appendChild(s); setTimeout(() => s.remove(), 850);
+    }
+  }
+  function confetti(n = 26) {
+    const icons = ["🎉", "🎊", "⭐", "🎈", "💖", "🌟", "🍭"];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("div"); c.className = "conf"; c.textContent = icons[rnd(icons.length)];
+      c.style.left = rnd(220) + "px"; c.style.animationDuration = (1.4 + Math.random() * 1.2) + "s"; c.style.animationDelay = (Math.random() * .6) + "s";
+      fx.appendChild(c); setTimeout(() => c.remove(), 3300);
+    }
+  }
+  function pond() {
+    for (let i = 0; i < 7; i++) {
+      const w = document.createElement("div"); w.className = "wave";
+      w.style.cssText = `top:${20 + i * 38}px;animation-duration:${10 + rnd(8)}s;animation-delay:-${rnd(16)}s`;
+      $("pond").appendChild(w);
+    }
+    [[6, 120], [204, 70], [196, 250], [10, 258]].forEach(([x, y]) => { const p = document.createElement("div"); p.className = "pad"; p.style.left = x + "px"; p.style.top = y + "px"; $("pond").appendChild(p); });
+  }
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  // ---------- game: 1, 2 or 3 lanes, a gator at the bottom of each; tap the lane to chomp ----------
+  // foods (some say their name): 🥒 is the pickle, 🍣 the sushi
+  const FOODS = [
+    ["🍕", "o_pizza"], ["🍣", null], ["🥒", null], ["🍎", "o_apple"], ["🍌", "o_banana"], ["🍪", "o_cookie"], ["🍰", "o_cake"], ["🍦", "o_icecream"],
+    ["🧁", "f_cupcake"], ["🍓", "f_strawberry"], ["🍉", "f_watermelon"], ["🥕", "f_carrot"], ["🧀", "f_cheese"], ["🌭", "f_hotdog"], ["🍟", "f_fries"],
+    ["🍇", "f_grapes"], ["🍒", "f_cherries"], ["🌽", "f_corn"], ["🥞", "f_pancakes"], ["🍝", "f_spaghetti"], ["🥪", "f_sandwich"], ["🍿", "f_popcorn"],
+    ["🥚", "f_egg"], ["🥦", "f_broccoli"], ["🍩", null], ["🍔", null]
+  ];
+  const ROCK = `<svg viewBox="0 0 40 34" width="100%" height="100%"><path d="M5 26 Q1 16 9 9 Q15 2 24 4 Q35 5 37 16 Q40 28 29 31 Q15 34 5 26Z" fill="#9a9a9a" stroke="#2b2b2b" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M10 12 Q16 7 22 8" fill="none" stroke="#c9c9c9" stroke-width="3" stroke-linecap="round"/><path d="M24 20 l4 4 l-1 5 M14 22 l-3 4" fill="none" stroke="#5c5c5c" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="30" cy="12" r="1.8" fill="#6d6d6d"/><circle cx="12" cy="24" r="1.5" fill="#6d6d6d"/></svg>`;
+  const FIELD_H = 248;
+
+  let stars = 0, lanes = [], items = [], roundId = 0, running = false, spawned = 0, sinceSwitch = 0, lastT = 0, nextSpawn = 0, rocksInRow = 0, foodIdx = 0, foodOrder = [];
+  function drawStars() { $("stars").innerHTML = Array.from({ length: GOAL }, (_, i) => `<i class="${i < stars ? "got" : ""}">⭐</i>`).join(""); }
+  const level = () => save.parties || 0;
+  // grows with her: slow and one thing at a time first; faster, more rocks and more lanes after each win
+  const P = () => [
+    { fall: 5200, gap: 1500, rocks: .25, max: 1, laneSets: [1, 2, 1, 2, 3] },
+    { fall: 4300, gap: 1200, rocks: .3, max: 1, laneSets: [1, 2, 3, 2, 3] },
+    { fall: 3600, gap: 1000, rocks: .33, max: 2, laneSets: [1, 3, 2, 3, 1, 2] },
+    { fall: 3000, gap: 850, rocks: .36, max: 2, laneSets: [1, 3, 2, 3, 1, 3] }
+  ][Math.min(3, level())];
+
+  function buildLanes(n, first) {
+    const field = $("field");
+    items.forEach(it => it.el.remove()); items = [];
+    field.innerHTML = "";
+    const lw = 240 / n, cols = shuffle(COLORS);
+    lanes = Array.from({ length: n }, (_, i) => {
+      const lane = document.createElement("div"); lane.className = "lane"; lane.style.cssText = `left:${i * lw}px;width:${lw}px`;
+      if (i) lane.classList.add("sep");
+      const w = Math.min(lw - 6, 150), h = w * 84 / 120;
+      const g = document.createElement("div"); g.className = "gator chew drop";
+      g.style.cssText = `left:${(lw - w) / 2}px;top:${FIELD_H - h - 2}px;width:${w}px;height:${h}px;--d:-${(Math.random() * 2.6).toFixed(2)}s;animation-delay:${i * .08}s`;
+      g.innerHTML = gatorSVG(cols[i].c);
+      lane.appendChild(g); field.appendChild(lane);
+      const L = { i, el: lane, g, x: i * lw + lw / 2, mouthY: FIELD_H - h * .72, size: Math.min(44, lw * .5), busy: false };
+      lane.addEventListener("pointerdown", (e) => { e.preventDefault(); chomp(L); });
+      return L;
+    });
+    if (!first) S.whoosh();
+  }
+
+  function pickFood() {
+    if (foodIdx >= foodOrder.length) { foodOrder = shuffle(FOODS); foodIdx = 0; }
+    return foodOrder[foodIdx++];
+  }
+  function spawn() {
+    const p = P();
+    let rock = spawned > 0 && Math.random() < p.rocks && rocksInRow < 2;
+    rocksInRow = rock ? rocksInRow + 1 : 0;
+    // a lane that isn't already busy at the top
+    const free = lanes.filter(L => !items.some(it => it.lane === L && it.y < 90));
+    if (!free.length) return false;
+    const L = free[rnd(free.length)];
+    const el = document.createElement("div"); el.className = "item" + (rock ? " rock" : "");
+    const s = L.size; el.style.cssText = `width:${s}px;height:${s}px;font-size:${s * .82}px;left:${L.x - s / 2}px`;
+    let f = null; if (rock) el.innerHTML = ROCK; else { f = pickFood(); el.textContent = f[0]; }
+    $("field").appendChild(el);
+    // one lane goes a bit faster: a speed test
+    const dur = p.fall * (lanes.length === 1 ? .8 : 1);
+    const it = { el, lane: L, rock, food: f, y: -s, start: -s, end: L.mouthY - s / 2, v: (L.mouthY + s / 2) / dur, done: false, hinted: false };
+    el.style.top = it.y + "px";
+    items.push(it); spawned++; sinceSwitch++;
+    return true;
+  }
+
+  function tick(t) {
+    if (!running) return;
+    const dt = Math.min(60, t - (lastT || t)); lastT = t;
+    for (const it of items.slice()) {
+      if (it.done) continue;
+      it.y += it.v * dt; it.el.style.top = it.y + "px";
+      const prog = (it.y - it.start) / (it.end - it.start);
+      if (!it.rock && !it.hinted && prog > .55 && level() === 0) { it.hinted = true; it.lane.g.classList.add("hint"); }
+      if (it.y >= it.end) passBy(it);
+    }
+    if (t >= nextSpawn && items.filter(i => !i.done).length < P().max) {
+      if (sinceSwitch >= 4 && !items.some(i => !i.done)) { // change the number of lanes now and then
+        sinceSwitch = 0; const sets = P().laneSets; let n; do { n = sets[rnd(sets.length)]; } while (n === lanes.length);
+        buildLanes(n); nextSpawn = t + 900;
+      } else if (spawn()) nextSpawn = t + P().gap + rnd(600);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function finish(it) { it.done = true; items = items.filter(i => i !== it); it.lane.g.classList.remove("hint"); }
+
+  // nothing was tapped: food splashes into the water, a rock just sinks (good job leaving it!)
+  function passBy(it) {
+    finish(it); const el = it.el;
+    if (it.rock) {
+      el.classList.add("sink"); S.ding(); burst(it.lane.x, it.end + 40, ["👍", "✨", "⭐"], 6);
+      if (Math.random() < .5) say(praise());
+    } else { el.classList.add("splash"); S.plop(); }
+    setTimeout(() => el.remove(), 600);
+  }
+
+  async function chomp(L) {
+    if (!running || L.busy) return;
+    ctx(); const id = roundId;
+    // the lowest thing in this lane that's close enough to bite
+    const it = items.filter(i => !i.done && i.lane === L && (i.y - i.start) / (i.end - i.start) > .35).sort((a, b) => b.y - a.y)[0];
+    L.busy = true; const g = L.g; g.classList.remove("chew", "hint");
+    if (!it) { // chomp the air
+      replay(g, "snapit"); S.snap(); await wait(320); g.classList.remove("snapit"); g.classList.add("chew"); L.busy = false; return;
+    }
+    finish(it);
+    const mx = L.x, my = 34 + L.mouthY;
+    g.classList.add("wide");
+    it.el.classList.add("gulp"); it.el.style.top = (L.mouthY - L.size * .55) + "px"; it.el.style.transform = "scale(.5)";
+    await wait(230); it.el.remove(); g.classList.remove("wide");
+    if (it.rock) { // ouch! a rock
+      replay(g, "nope"); S.crack(); burst(mx, my - 10, ["💥", "😖", "🪨"], 7);
+      say("voice/retry" + rnd(3));
+      await wait(700); if (id !== roundId) return;
+    } else {
+      replay(g, "munch"); S.chomp(); burst(mx, my - 10, ["💖", "✨", "⭐", "😋"], 9);
+      const f = it.food; say(...(f[1] ? ["voice/" + f[1]] : []), Math.random() < .5 ? "voice/yum" : praise());
+      await wait(500); if (id !== roundId) return;
+      await flyStar(mx, my); if (id !== roundId) return;
+      if (stars >= GOAL) { running = false; await wait(700); if (id === roundId) party(); return; }
+      await wait(500);
+    }
+    g.classList.remove("munch", "nope"); g.classList.add("chew"); L.busy = false;
+  }
+
+  function flyStar(x, y) {
+    return new Promise(res => {
+      const slot = $("stars").children[Math.min(stars, GOAL - 1)].getBoundingClientRect();
+      const s = document.createElement("div"); s.className = "flystar"; s.textContent = "⭐";
+      s.style.left = (x - 11) + "px"; s.style.top = (y - 11) + "px"; fx.appendChild(s);
+      requestAnimationFrame(() => requestAnimationFrame(() => { s.style.left = (slot.left - 3) + "px"; s.style.top = (slot.top - 4) + "px"; s.style.transform = "scale(.7)"; }));
+      setTimeout(() => { s.remove(); stars++; drawStars(); S.star(); res(); }, 720);
+    });
+  }
+
+  function play() {
+    roundId++; stars = 0; drawStars(); spawned = 0; sinceSwitch = 0; rocksInRow = 0;
+    buildLanes(1, true); running = true; lastT = 0; nextSpawn = performance.now() + 1200;
+    requestAnimationFrame(tick);
+  }
+
+  function party() {
+    running = false; $("party").classList.add("on");
+    save.parties = (save.parties || 0) + 1; persist();
+    const big = $("party").querySelector(".big");
+    big.innerHTML = gatorSVG("#43c45a"); big.classList.add("gator", "chew"); big.style.animation = "none"; void big.offsetWidth; big.style.animation = "";
+    S.fanfare(); confetti(30); setTimeout(() => confetti(20), 1200);
+    say("voice/party"); roundId++;
+  }
+  $("party").addEventListener("pointerdown", () => {
+    if (!$("party").classList.contains("on")) return;
+    $("party").classList.remove("on"); S.pop(); play();
+  });
+
+  function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); }
+  function start() {
+    ctx(); S.pop();
+    preload(["voice/yum", "voice/party", "voice/retry0", "voice/retry1", "voice/retry2", ...Array.from({ length: 6 }, (_, i) => "voice/praise" + i), ...FOODS.filter(f => f[1]).map(f => "voice/" + f[1])]);
+    show("game"); play();
+  }
+  function goHome() { stopVoice(); roundId++; running = false; $("party").classList.remove("on"); show("menu"); S.pop(); }
+  $("home").addEventListener("pointerdown", (e) => { e.preventDefault(); goHome(); });
+  $("playBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); start(); });
+
+  // R1 hardware: side button starts / plays again; in a game it chomps when there's one lane
+  window.addEventListener("sideClick", () => {
+    if ($("party").classList.contains("on")) return $("party").dispatchEvent(new Event("pointerdown"));
+    if ($("menu").classList.contains("on")) return start();
+    if (lanes.length === 1) chomp(lanes[0]);
+  });
+  window.__game = { get items() { return items; }, get lanes() { return lanes; }, chomp, buildLanes };
+
+  $("hero").innerHTML = gatorSVG("#43c45a");
+  pond(); drawStars();
+})();
+</script>
+</body>
+</html>

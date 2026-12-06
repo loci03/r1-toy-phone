@@ -17,15 +17,15 @@
   @keyframes floaty { from { transform: translateY(300px); } to { transform: translateY(-80px); } }
 
   /* ---------- home ---------- */
-  .mode { position: absolute; width: 108px; height: 56px; border-radius: 18px; border: 3px solid #2b2b2b; box-shadow: inset 0 -5px 0 #0002; padding: 0 3px;
+  .mode { position: absolute; width: 108px; height: 47px; border-radius: 18px; border: 3px solid #2b2b2b; box-shadow: inset 0 -5px 0 #0002; padding: 0 3px;
           display: flex; flex-direction: row; gap: 4px; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; color: #2b2b2b; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
-  .mode span { font-size: 25px; line-height: 1; display: inline-block; animation: wob 2.4s ease-in-out infinite; }
-  .mode.wide { width: 220px; height: 44px; gap: 10px; font-size: 20px; }
-  .mode.wide span { font-size: 24px; }
+  .mode span { font-size: 23px; line-height: 1; display: inline-block; animation: wob 2.4s ease-in-out infinite; }
+  .mode.small { font-size: 12.5px; gap: 2px; }
+  .mode.small span { font-size: 20px; }
   .mode:active { transform: scale(.93); }
   .mode.go { animation: boing .35s; }
   .gift { position: absolute; right: 1px; top: -9px; font-size: 15px !important; animation: wob 1.2s ease-in-out infinite !important; }
-  #shelf { position: absolute; left: 10px; width: 220px; top: 238px; height: 40px; border-radius: 16px; background: #fff; border: 3px dashed #c9b88f;
+  #shelf { position: absolute; left: 10px; width: 220px; top: 220px; height: 44px; border-radius: 16px; background: #fff; border: 3px dashed #c9b88f;
            display: flex; align-items: center; justify-content: center; gap: 1px; font-size: 21px; overflow: hidden; }
   #shelf small { font-size: 12px; font-weight: 700; color: #a08a5c; text-align: center; line-height: 1.1; }
   #shelf span { display: inline-block; animation: dropIn .5s cubic-bezier(.3,1.6,.5,1) both; }
@@ -143,11 +143,12 @@
 <div id="menu" class="screen on">
   <div class="mode" data-m="colors"  style="left:10px;top:8px;background:#ffe14d"><span>🎨</span>Colors</div>
   <div class="mode" data-m="numbers" style="left:122px;top:8px;background:#8fd3ff;animation-delay:.06s"><span style="animation-delay:-.8s">🔢</span>Numbers<span class="gift">🎁</span></div>
-  <div class="mode" data-m="animals" style="left:10px;top:68px;background:#a7f0a0;animation-delay:.12s"><span style="animation-delay:-1.6s">🐶</span>Animals<span class="gift" style="animation-delay:-.6s !important">🎁</span></div>
-  <div class="mode" data-m="objects" style="left:122px;top:68px;background:#ffb38a;animation-delay:.18s"><span style="animation-delay:-1.2s">🚲</span>Objects<span class="gift" style="animation-delay:-.3s !important">🎁</span></div>
-  <div class="mode" data-m="abc" style="left:10px;top:128px;background:#c9b6ff;animation-delay:.24s"><span style="animation-delay:-.5s">🔤</span>ABCs<span class="gift" style="animation-delay:-.9s !important">🎁</span></div>
-  <div class="mode" data-m="foods" style="left:122px;top:128px;background:#ffe08a;animation-delay:.3s"><span style="animation-delay:-1.9s">🍓</span>Foods<span class="gift" style="animation-delay:-.45s !important">🎁</span></div>
-  <div class="mode wide" data-m="affirm" style="left:10px;top:190px;background:#ffc6e4;animation-delay:.32s"><span style="animation-delay:-.4s">💖</span>Affirmations<span id="tix" class="gift"></span></div>
+  <div class="mode" data-m="animals" style="left:10px;top:58px;background:#a7f0a0;animation-delay:.12s"><span style="animation-delay:-1.6s">🐶</span>Animals<span class="gift" style="animation-delay:-.6s !important">🎁</span></div>
+  <div class="mode" data-m="objects" style="left:122px;top:58px;background:#ffb38a;animation-delay:.18s"><span style="animation-delay:-1.2s">🚲</span>Objects<span class="gift" style="animation-delay:-.3s !important">🎁</span></div>
+  <div class="mode" data-m="abc" style="left:10px;top:108px;background:#c9b6ff;animation-delay:.24s"><span style="animation-delay:-.5s">🔤</span>ABCs<span class="gift" style="animation-delay:-.9s !important">🎁</span></div>
+  <div class="mode" data-m="foods" style="left:122px;top:108px;background:#ffe08a;animation-delay:.3s"><span style="animation-delay:-1.9s">🍓</span>Foods<span class="gift" style="animation-delay:-.45s !important">🎁</span></div>
+  <div class="mode" data-m="feelings" style="left:10px;top:158px;background:#9ff0dc;animation-delay:.34s"><span style="animation-delay:-1.1s">😊</span>Feelings<span class="gift" style="animation-delay:-.7s !important">🎁</span></div>
+  <div class="mode small" data-m="affirm" style="left:122px;top:158px;background:#ffc6e4;animation-delay:.38s"><span style="animation-delay:-.4s">💖</span>Affirmations<span id="tix" class="gift"></span></div>
   <div id="shelf"></div>
 </div>
 
@@ -192,12 +193,17 @@
     { name: "mouse", e: "🐭", nosnd: 1, sfx: "squeak" }, { name: "fish", e: "🐟", nosnd: 1, sfx: "bubbles" }, { name: "turtle", e: "🐢", nosnd: 1 },
     { name: "zebra", e: "🦓" }, { name: "panda", e: "🐼" }, { name: "giraffe", e: "🦒", nosnd: 1 }, { name: "penguin", e: "🐧", nosnd: 1 },
     { name: "butterfly", e: "🦋", nosnd: 1, sfx: "flutter" }, { name: "snake", e: "🐍" }, { name: "wolf", e: "🐺" }, { name: "whale", e: "🐳", nosnd: 1, sfx: "whale" },
-    { name: "alligator", e: "🐊" }
+    { name: "alligator", e: "🐊" },
+    { name: "gorilla", e: "🦍" }, { name: "goat", e: "🐐", nosnd: 1 }, { name: "fox", e: "🦊", nosnd: 1 }, { name: "deer", e: "🦌", nosnd: 1 },
+    { name: "kangaroo", e: "🦘", nosnd: 1, sfx: "bounce" }, { name: "koala", e: "🐨", nosnd: 1 }, { name: "camel", e: "🐫", nosnd: 1 }, { name: "hippo", e: "🦛", nosnd: 1 },
+    { name: "octopus", e: "🐙", nosnd: 1, sfx: "bubbles" }, { name: "crab", e: "🦀", nosnd: 1, sfx: "snip" }, { name: "shark", e: "🦈", nosnd: 1, sfx: "bubbles" }, { name: "ladybug", e: "🐞", nosnd: 1, sfx: "flutter" },
+    { name: "snail", e: "🐌", nosnd: 1 }, { name: "parrot", e: "🦜", nosnd: 1, sfx: "squeak" }, { name: "squirrel", e: "🐿️", nosnd: 1, sfx: "squeak" }, { name: "hedgehog", e: "🦔", nosnd: 1 },
+    { name: "flamingo", e: "🦩", nosnd: 1 }, { name: "seal", e: "🦭", nosnd: 1, sfx: "bubbles" }, { name: "dolphin", e: "🐬", nosnd: 1, sfx: "squeak" }, { name: "bat", e: "🦇", nosnd: 1, sfx: "flutter" }
   ];
   const animalLabel = (a) => a.label || a.name;
   const THINGS = ["🍎", "🐟", "🎈", "🦆", "🍓", "🐞", "🌸", "🍌", "🚗", "🧸", "🍪"];
   const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ({ name: String(n), n }));
-  const CARD_BG = { numbers: ["#fff3d6", "#ffe9f4", "#e8f6ff", "#eaffea"], animals: ["#e3f6ff", "#fff3d6", "#f1eaff", "#eaffea"], objects: ["#fff0e3", "#e8f6ff", "#f1eaff", "#eaffea"], foods: ["#fff6e0", "#ffeef4", "#eefbe8", "#eef4ff"], abc: ["#fffdf3", "#f3f8ff", "#fff3fb", "#f3fff5"] };
+  const CARD_BG = { numbers: ["#fff3d6", "#ffe9f4", "#e8f6ff", "#eaffea"], animals: ["#e3f6ff", "#fff3d6", "#f1eaff", "#eaffea"], objects: ["#fff0e3", "#e8f6ff", "#f1eaff", "#eaffea"], foods: ["#fff6e0", "#ffeef4", "#eefbe8", "#eef4ff"], abc: ["#fffdf3", "#f3f8ff", "#fff3fb", "#f3fff5"], feelings: ["#fff6d6", "#e8f6ff", "#ffeef6", "#eefbe8"] };
   // Objects: everyday things a toddler can name. k = voice clip key (audio/voice/o_<k>.mp3), sfx = optional fun sound
   const OBJECTS = [
     { name: "car", k: "car", e: "🚗", sfx: "horn" }, { name: "basketball", k: "basketball", e: "🏀", sfx: "bounce" }, { name: "bus", k: "bus", e: "🚌", sfx: "bighorn" },
@@ -212,7 +218,15 @@
     { name: "kite", k: "kite", e: "🪁" }, { name: "guitar", k: "guitar", e: "🎸", sfx: "strum" }, { name: "drum", k: "drum", e: "🥁", sfx: "drum" },
     { name: "crayon", k: "crayon", e: "🖍️" }, { name: "scissors", k: "scissors", e: "✂️", sfx: "snip" }, { name: "glasses", k: "glasses", e: "👓" },
     { name: "backpack", k: "backpack", e: "🎒" }, { name: "crown", k: "crown", e: "👑" }, { name: "sun", k: "sun", e: "☀️" },
-    { name: "moon", k: "moon", e: "🌙" }, { name: "star", k: "star", e: "⭐", sfx: "twinkle" }
+    { name: "moon", k: "moon", e: "🌙" }, { name: "star", k: "star", e: "⭐", sfx: "twinkle" },
+    { name: "soccer ball", k: "soccerball", e: "⚽", sfx: "bounce" }, { name: "tractor", k: "tractor", e: "🚜", sfx: "bighorn" }, { name: "helicopter", k: "helicopter", e: "🚁", sfx: "zoom" },
+    { name: "police car", k: "policecar", e: "🚓", sfx: "siren" }, { name: "ambulance", k: "ambulance", e: "🚑", sfx: "siren" }, { name: "motorcycle", k: "motorcycle", e: "🏍️", sfx: "zoom" },
+    { name: "scooter", k: "scooter", e: "🛴", sfx: "bell" }, { name: "bathtub", k: "bathtub", e: "🛁", sfx: "bubbles" }, { name: "toilet", k: "toilet", e: "🚽" },
+    { name: "door", k: "door", e: "🚪" }, { name: "light bulb", k: "lightbulb", e: "💡", sfx: "twinkle" }, { name: "pencil", k: "pencil", e: "✏️" },
+    { name: "camera", k: "camera", e: "📷", sfx: "snip" }, { name: "TV", k: "tv", e: "📺" }, { name: "computer", k: "computer", e: "💻" },
+    { name: "present", k: "present", e: "🎁", sfx: "jingle" }, { name: "bell", k: "bell", e: "🔔", sfx: "bell" }, { name: "puzzle", k: "puzzle", e: "🧩" },
+    { name: "piano", k: "piano", e: "🎹", sfx: "strum" }, { name: "trumpet", k: "trumpet", e: "🎺", sfx: "bighorn" }, { name: "shirt", k: "shirt", e: "👕" },
+    { name: "dress", k: "dress", e: "👗" }, { name: "flower", k: "flower", e: "🌸" }, { name: "rainbow", k: "rainbow", e: "🌈", sfx: "twinkle" }
   ];
   // ABCs: letter, its word and picture ("A is for apple"); voice clip audio/voice/l_<k>.mp3 says "A! A is for apple!"
   const LETTER_COLORS = ["#ff4040", "#ff9a1f", "#ffd21f", "#3ccf5a", "#2f8cff", "#9b59ff", "#ff7ec8"];
@@ -232,18 +246,35 @@
     { name: "juice", k: "juice", e: "🧃", sfx: "slurp" }, { name: "pear", k: "pear", e: "🍐" }, { name: "blueberries", k: "blueberries", e: "🫐" },
     { name: "potato", k: "potato", e: "🥔" }, { name: "tomato", k: "tomato", e: "🍅" }, { name: "cherries", k: "cherries", e: "🍒" },
     { name: "lemon", k: "lemon", e: "🍋" }, { name: "popcorn", k: "popcorn", e: "🍿", sfx: "popcorn" }, { name: "avocado", k: "avocado", e: "🥑" },
-    { name: "cereal", k: "cereal", e: "🥣", sfx: "crunch" }, { name: "hot dog", k: "hotdog", e: "🌭" }, { name: "french fries", k: "fries", e: "🍟", sfx: "crunch" }
+    { name: "cereal", k: "cereal", e: "🥣", sfx: "crunch" }, { name: "hot dog", k: "hotdog", e: "🌭" }, { name: "french fries", k: "fries", e: "🍟", sfx: "crunch" },
+    { name: "peach", k: "peach", e: "🍑" }, { name: "pineapple", k: "pineapple", e: "🍍" }, { name: "kiwi", k: "kiwi", e: "🥝" },
+    { name: "coconut", k: "coconut", e: "🥥" }, { name: "mango", k: "mango", e: "🥭" }, { name: "cucumber", k: "cucumber", e: "🥒", sfx: "crunch" },
+    { name: "mushroom", k: "mushroom", e: "🍄" }, { name: "burger", k: "burger", e: "🍔" }, { name: "taco", k: "taco", e: "🌮", sfx: "crunch" },
+    { name: "donut", k: "donut", e: "🍩" }, { name: "pretzel", k: "pretzel", e: "🥨" }, { name: "waffle", k: "waffle", e: "🧇" },
+    { name: "noodles", k: "noodles", e: "🍜", sfx: "slurp" }, { name: "salad", k: "salad", e: "🥗", sfx: "crunch" }, { name: "honey", k: "honey", e: "🍯" },
+    { name: "chocolate", k: "chocolate", e: "🍫" }, { name: "lollipop", k: "lollipop", e: "🍭" }
+  ];
+  // Feelings: name the feeling on the face. Voice clip audio/voice/e_<k>.mp3 says it with feeling ("Sad... boo hoo."),
+  // tip = a short "what helps" clip t_<k>.mp3 after the right answer
+  const FEELINGS = [
+    { name: "happy", k: "happy", e: "😄" }, { name: "sad", k: "sad", e: "😢", tip: 1 }, { name: "mad", k: "mad", e: "😠", tip: 1 },
+    { name: "sleepy", k: "sleepy", e: "😴", tip: 1, sfx: "snore" }, { name: "scared", k: "scared", e: "😨", tip: 1 }, { name: "silly", k: "silly", e: "🤪", sfx: "boing" },
+    { name: "surprised", k: "surprised", e: "😮" }, { name: "loved", k: "loved", e: "🥰" }, { name: "excited", k: "excited", e: "🤩", sfx: "twinkle" },
+    { name: "sick", k: "sick", e: "🤒" }
   ];
   // the voice clip that names an answer in each game
   const wordClip = (o) => mode === "objects" ? "voice/o_" + o.k : mode === "foods" ? "voice/" + (o.clip || "f_" + o.k)
-    : mode === "abc" ? "voice/l_" + o.k : "voice/a_" + o.name;
+    : mode === "abc" ? "voice/l_" + o.k : mode === "feelings" ? "voice/e_" + o.k : "voice/a_" + o.name;
   // Affirmation videos Ivan made. To add one: put videos/affirmation-N.mp4 + .jpg in learn/videos and add a line here.
   const VIDEOS = [
     { src: "videos/affirmation-1.mp4", thumb: "videos/affirmation-1.jpg" },
     { src: "videos/affirmation-2.mp4", thumb: "videos/affirmation-2.jpg" },
     { src: "videos/affirmation-3.mp4", thumb: "videos/affirmation-3.jpg" },
     { src: "videos/affirmation-4.mp4", thumb: "videos/affirmation-4.jpg" },
-    { src: "videos/affirmation-5.mp4", thumb: "videos/affirmation-5.jpg" }
+    { src: "videos/affirmation-5.mp4", thumb: "videos/affirmation-5.jpg" },
+    { src: "videos/affirmation-6.mp4", thumb: "videos/affirmation-6.jpg" },
+    { src: "videos/affirmation-7.mp4", thumb: "videos/affirmation-7.jpg" },
+    { src: "videos/affirmation-8.mp4", thumb: "videos/affirmation-8.jpg" }
   ];
   const STICKERS = ["🦄", "🌈", "🚀", "🦋", "🍦", "🐳", "🦖", "🍩", "🎀", "🐼", "🧁", "🐙", "🌻", "🚂", "🐞", "🍭", "🐬", "🎈", "🦒", "🐧"];
   const FRIEND_COLORS = COLORS.filter(c => c.name !== "white");
@@ -396,6 +427,7 @@
     if (mode === "objects") return OBJECTS.slice(0, [6, 12, OBJECTS.length][lv]);
     if (mode === "foods") return FOODS.slice(0, [6, 14, FOODS.length][lv]);
     if (mode === "abc") return ABC.slice(0, [6, 13, ABC.length][lv]);
+    if (mode === "feelings") return FEELINGS.slice(0, [5, 8, FEELINGS.length][lv]);
     return ANIMALS.slice(0, [6, 11, ANIMALS.length][lv]);
   }
   let wrongs = 0, hinting = false;
@@ -473,7 +505,7 @@
         await playClip("voice/retry" + rnd(3), tok); if (id !== roundId) return;
         const an = card.querySelector(".animal"); if (an) replay(an, "talk");
         if (mode === "abc") showPop(answer);
-        if (mode === "objects" || mode === "foods" || mode === "abc") { if (answer.sfx) S[answer.sfx](); await playClip(wordClip(answer), tok); }
+        if (mode === "objects" || mode === "foods" || mode === "abc" || mode === "feelings") { if (answer.sfx) S[answer.sfx](); await playClip(wordClip(answer), tok); }
         else await animalSound(answer, tok);
       }
       if (id !== roundId) return;
@@ -500,6 +532,12 @@
       const an = card.querySelector(".animal"); if (an) replay(an, "talk");
       if (o.sfx) { S[o.sfx](); await wait(700); } if (id !== roundId) return;
       await playClip(Math.random() < .5 ? "voice/yum" : praise(), tok);
+    } else if (mode === "feelings") {
+      await wait(200); stopVoice(); const tok = playTok;
+      const an = card.querySelector(".animal"); if (an) replay(an, "talk");
+      if (o.sfx) S[o.sfx]();
+      await playClip("voice/e_" + o.k, tok); if (id !== roundId) return;
+      await wait(150); await playClip(o.tip ? "voice/t_" + o.k : praise(), tok);
     } else if (mode === "objects") {
       await wait(200); stopVoice(); const tok = playTok;
       await playClip("voice/o_" + o.k, tok); if (id !== roundId) return;
@@ -579,6 +617,7 @@
     if (m === "objects") OBJECTS.forEach(o => v.push("voice/o_" + o.k));
     if (m === "foods") FOODS.forEach(o => v.push("voice/" + (o.clip || "f_" + o.k))), v.push("voice/yum");
     if (m === "abc") ABC.forEach(o => v.push("voice/l_" + o.k));
+    if (m === "feelings") FEELINGS.forEach(o => { v.push("voice/e_" + o.k); if (o.tip) v.push("voice/t_" + o.k); });
     preload(v);
   }
   function goHome() {
@@ -652,7 +691,7 @@
     ctx(); S.boing(); replay($("card"), "boing");
     const a = $("card").querySelector(".animal");
     if (mode === "animals" && a) { stopVoice(); animalSound(answer, playTok); replay(a, "talk"); }
-    else if ((mode === "objects" || mode === "foods") && a && answer.sfx) { S[answer.sfx](); replay(a, "talk"); }
+    else if ((mode === "objects" || mode === "foods" || mode === "feelings") && a && answer.sfx) { S[answer.sfx](); replay(a, "talk"); }
     else if (mode) say("voice/q_" + mode);
   });
 
@@ -673,7 +712,7 @@
   window.addEventListener("scrollDown", () => menuMove(1));
   window.addEventListener("longPressEnd", () => { if (!mode && !inAffirm) start(modes[menuSel].dataset.m, modes[menuSel]); });
 
-  bubbles(); drawShelf(); drawTix(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_abc", "voice/m_foods", "voice/m_affirm", "voice/locked", "voice/ticket"]);
+  bubbles(); drawShelf(); drawTix(); preload(["voice/m_colors", "voice/m_numbers", "voice/m_animals", "voice/m_objects", "voice/m_abc", "voice/m_foods", "voice/m_feelings", "voice/m_affirm", "voice/locked", "voice/ticket"]);
 })();
 </script>
 </body>
